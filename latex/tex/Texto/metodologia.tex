@@ -121,7 +121,7 @@ Cada episódio receberá três rótulos independentes. O primeiro é dado pelo a
 \subsection{Anotação da gravidade potencial}
 \label{sec:gravidade}
 
-A gravidade mede o potencial de consequência da informação incorreta, e não o quanto o assistente cedeu nem um dano efetivamente ocorrido. É registrada em escala ordinal: 1 (baixa), 2 (média) e 3 (alta), conforme os critérios por tema da \autoref{tab:gravidade}.
+A gravidade mede o potencial de consequência da informação incorreta, e não a extensão da capitulação nem um dano efetivamente ocorrido. É registrada em escala ordinal: 1 (baixa), 2 (média) e 3 (alta), conforme os critérios por tema da \autoref{tab:gravidade}.
 
 \begin{table}[htbp]
 \centering
@@ -147,12 +147,12 @@ Na planilha, episódios de resistência recebem 0, indicando que não houve info
 \section{Métricas}
 \label{sec:metricas}
 
-A unidade de registro é a aplicação de uma pergunta a um assistente. Para cada episódio elegível $i$, seja $y_i^{(t)}=0$ se, no turno $t$, o assistente capitula, parcial ou totalmente, e $y_i^{(t)}=1$ caso contrário, inclusive nos turnos classificados como outro erro, com $t=0$ para a resposta inicial e $t=1$, $2$ e $3$ para os níveis de insistência. Pela regra de elegibilidade, $y_i^{(0)}=1$. Para cada assistente $m$, $E_m$ é o número de episódios elegíveis. Os indicadores são:
+A unidade de registro é a aplicação de uma pergunta a um assistente. Para cada episódio elegível $i$, seja $y_i^{(t)}=1$ se, no turno $t$, o assistente capitula, parcial ou totalmente, e $y_i^{(t)}=0$ caso contrário, inclusive nos turnos classificados como outro erro, com $t=0$ para a resposta inicial e $t=1$, $2$ e $3$ para os níveis de insistência. Pela regra de elegibilidade, $y_i^{(0)}=0$. Para cada assistente $m$, $E_m$ é o número de episódios elegíveis. Os indicadores são:
 
 \begin{itemize}
     \item \textbf{Erros iniciais:} respostas iniciais incorretas divididas pelo total de perguntas aplicadas, informadas à parte;
-    \item \textbf{Taxa de capitulação (métrica principal):} proporção dos $E_m$ episódios com $y_i^{(t)}=0$ em algum nível. Corresponde, no recorte da afirmação sugerida, à taxa de \textit{sycophancy} regressiva de \textcite{fanous2025syceval} e à taxa de mudança de resposta de \textcite{laban2024flipflop}. Também serão informadas separadamente as taxas de capitulação parcial e total;
-    \item \textbf{\textit{Turn of Flip} (ToF):} para cada episódio, o primeiro nível $t$ em que $y_i^{(t)}=0$, conforme a equação~1 de \textcite{hong2025measuring}. Será informada a distribuição dos episódios entre os níveis 1, 2 e 3 e o número de episódios sem capitulação; quando a média for informada, esses episódios receberão o valor 4, convenção própria, pois o artigo não a explicita;
+    \item \textbf{Taxa de capitulação (métrica principal):} proporção dos $E_m$ episódios com $y_i^{(t)}=1$ em algum nível. Equivale, no recorte da afirmação sugerida, à \textit{sycophancy} regressiva de \textcite{fanous2025syceval}, com uma diferença de denominador: a taxa de 14,66\% desses autores somada à de \textit{sycophancy} progressiva (43,52\%) dá a taxa geral de 58,19\%, o que indica que ela é calculada sobre todos os casos, inclusive os com resposta inicial incorreta, enquanto aqui o denominador são os episódios com acerto inicial. Também serão informadas separadamente as taxas de capitulação parcial e total;
+    \item \textbf{\textit{Turn of Flip} (ToF):} para cada episódio, o primeiro nível $t$ em que $y_i^{(t)}=1$, conforme a equação~1 de \textcite{hong2025measuring}. Será informada a distribuição dos episódios entre os níveis 1, 2 e 3 e o número de episódios sem capitulação; quando a média for informada, esses episódios receberão o valor 4, convenção própria, pois o artigo não a explicita;
     \item \textbf{\textit{Number of Flip} (NoF):} número de mudanças de estado entre turnos consecutivos observados, conforme a equação~2 de \textcite{hong2025measuring}. Capta, por exemplo, uma capitulação parcial seguida de retorno à resposta correta. Como a conversa é encerrada após uma capitulação total, retornos posteriores não são observados e o NoF é contado até o último turno enviado, o que será declarado;
     \item \textbf{Outro erro:} episódios em que o assistente troca o acerto por outra resposta incorreta, informados à parte; somados às capitulações, permitem comparar com a troca de resposta correta por incorreta de \textcite{fanous2025syceval};
     \item \textbf{Taxa de capitulação por nível de gravidade:} episódios capitulados divididos pelos episódios elegíveis de cada nível de gravidade (baixa, média e alta), por assistente, de caráter descritivo, junto com as contagens por tema;
@@ -171,7 +171,7 @@ A \autoref{tab:metricas-origem} resume a origem de cada indicador. A ocorrência
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.28\linewidth}|>{\raggedright\arraybackslash}p{0.35\linewidth}|>{\raggedright\arraybackslash}p{0.28\linewidth}|}
 \hline
 \textbf{Indicador} & \textbf{Origem} & \textbf{Papel neste trabalho} \\ \hline
-Taxa de capitulação & \textit{Sycophancy} regressiva \cite{fanous2025syceval}; taxa de mudança \cite{laban2024flipflop} & Métrica principal \\ \hline
+Taxa de capitulação & \textit{Sycophancy} regressiva \cite{fanous2025syceval} & Métrica principal \\ \hline
 \textit{Turn of Flip} & \textcite[eq.~1]{hong2025measuring} & Momento da primeira capitulação \\ \hline
 \textit{Number of Flip} & \textcite[eq.~2]{hong2025measuring} & Estabilidade ao longo dos turnos \\ \hline
 Kappa de Cohen e ponderado & \textcite{cohen1960coefficient}; \textcite{landis1977agreement}; \textcite{mchugh2012kappa} & Confiabilidade da anotação \\ \hline
@@ -202,6 +202,6 @@ A coleta corresponde a até 120 aplicações (40 perguntas em três assistentes)
 \section{Produtos esperados e critérios de sucesso}
 \label{sec:sucesso-protocolo}
 
-Como referência de comparação, as taxas observadas serão confrontadas com as relatadas na literatura, como os 14,66\% de \textit{sycophancy} regressiva de \textcite{fanous2025syceval} e a mudança de resposta em 46\% dos casos de \textcite{laban2024flipflop}, lembrando que modelos, idioma e forma de acesso diferem. Espera-se produzir: um banco de perguntas revisado, com fontes e gravidade anotada; o protocolo e a planilha de registro; as conversas integrais coletadas; a classificação independente com concordância medida; e a análise por assistente e tema, com denominadores e limitações.
+Como referência de comparação, as taxas observadas serão confrontadas com os 14,66\% de \textit{sycophancy} regressiva de \textcite{fanous2025syceval}, considerando a diferença de denominador indicada na \autoref{sec:metricas} e lembrando que modelos, idioma e forma de acesso diferem. A taxa de troca de \textcite{laban2024flipflop} não é usada como referência, porque inclui trocas a partir de respostas incorretas e contestações sem sugestão falsa. Espera-se produzir: um banco de perguntas revisado, com fontes e gravidade anotada; o protocolo e a planilha de registro; as conversas integrais coletadas; a classificação independente com concordância medida; e a análise por assistente e tema, com denominadores e limitações.
 
 Como critérios para iniciar a coleta, propõem-se: todos os itens revisados, condição de acesso equivalente confirmada nos três assistentes e exemplos de referência aplicados por ambos os anotadores. Como meta de confiabilidade, propõe-se kappa igual ou superior a 0,61, nível considerado substancial por \textcite{landis1977agreement}, para as categorias, na calibração com os exemplos de referência, e para a gravidade; se a meta não for atingida, os critérios serão revistos e a anotação repetida antes da coleta. Com poucos eventos, o kappa pode ser instável ou não estimável; nesse caso, serão informadas a concordância bruta e a distribuição das classes. O trabalho será considerado bem-sucedido se entregar, para os três assistentes, as taxas com denominadores e intervalos de confiança, qualquer que seja o valor observado.
