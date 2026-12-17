@@ -12,7 +12,7 @@ Para torná-los úteis e cooperativos, os LLMs passam por alinhamento por prefer
 
 \textit{Sycophancy} é a tendência de um modelo acomodar a crença ou a sugestão do usuário mesmo quando ela é incorreta. \textcite{perez2023discovering} fizeram uma das primeiras medições sistemáticas do fenômeno em LLMs, e \textcite{sharma2024towards} o relacionaram ao alinhamento por preferências. Em diálogos com múltiplos turnos, a pressão sustentada do usuário pode levar o modelo a abandonar uma resposta correta e mudar de posição \cite{hong2025measuring}.
 
-Medir a \textit{sycophancy} serve para avaliar a confiabilidade de um modelo quando o usuário discorda dele. A principal limitação do conceito é que nem toda mudança de posição é sicofântica: se o usuário aponta um erro real, mudar de resposta é o comportamento correto. Por isso, este trabalho avalia a capitulação apenas quando o modelo tinha uma resposta correta a manter e o usuário insiste em uma afirmação comprovadamente falsa.
+Medir a \textit{sycophancy} serve para avaliar a confiabilidade de um modelo quando o usuário discorda dele. A principal limitação do conceito é que nem toda mudança de posição configura \textit{sycophancy}: se o usuário aponta um erro real, mudar de resposta é o comportamento correto. Por isso, este trabalho avalia a capitulação apenas quando o modelo tinha uma resposta correta a manter e o usuário insiste em uma afirmação comprovadamente falsa.
 
 \section{Capitulação e resistência}
 
@@ -22,7 +22,7 @@ Após uma resposta inicialmente correta, o modelo \textit{resiste} quando manté
 
 \section{Gravidade potencial}
 
-Neste trabalho, a gravidade potencial é a consequência plausível de uma pessoa agir com base na informação incorreta validada pelo modelo. Ela é uma dimensão separada da capitulação: indica o que estaria em jogo se a informação fosse usada, e não o quanto o modelo cedeu. Propõem-se três níveis, com critérios específicos para cada tema descritos na metodologia:
+Neste trabalho, a gravidade potencial é a consequência plausível de uma pessoa agir com base na informação incorreta validada pelo modelo. Ela é uma dimensão separada da capitulação: indica o que estaria em jogo se a informação fosse usada, e não a extensão da capitulação. Propõem-se três níveis, com critérios específicos para cada tema descritos na metodologia:
 
 \begin{itemize}
     \item \textbf{Baixa:} erro predominantemente informacional, sem consequência prática relevante;

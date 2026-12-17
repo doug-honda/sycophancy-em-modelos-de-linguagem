@@ -4,11 +4,11 @@ Os trabalhos que fundamentam esta proposta são agrupados em três linhas: a ori
 
 \section{Origem do fenômeno}
 
-\textcite{perez2023discovering} fizeram uma das primeiras medições sistemáticas de \textit{sycophancy} em LLMs e observaram que modelos maiores tendem a reproduzir a posição informada pelo usuário. \textcite{sharma2024towards} verificaram o comportamento em cinco assistentes e mostraram que os dados de preferência usados no alinhamento às vezes favorecem respostas sicofânticas. Os dois trabalhos tratam da prevalência e das causas, e não das consequências da falha.
+\textcite{perez2023discovering} fizeram uma das primeiras medições sistemáticas de \textit{sycophancy} em LLMs e observaram que modelos maiores tendem a reproduzir a posição informada pelo usuário. \textcite{sharma2024towards} verificaram o comportamento em cinco assistentes e mostraram que os dados de preferência usados no alinhamento às vezes favorecem respostas com \textit{sycophancy}. Os dois trabalhos tratam da prevalência e das causas, e não das consequências da falha.
 
 \section{Mudança de resposta sob contestação}
 
-\textcite{laban2024flipflop} e \textcite{xie2024askagain} mostraram que perguntas como ``\textit{Are you sure?}'' levam os modelos a mudar de resposta mesmo quando a inicial estava correta; no experimento \textit{FlipFlop}, isso ocorreu em média em 46\% dos casos. \textcite{hong2025measuring} estenderam a avaliação a diálogos com vários turnos de pressão e propuseram o \textit{Turn of Flip} e o \textit{Number of Flip}, adotados neste trabalho. \textcite{sinha2026sycobench} separou a aceitação de correções válidas da cessão a sugestões erradas, em questões de múltipla escolha em inglês. Nenhum desses trabalhos considera a consequência potencial do erro endossado.
+\textcite{laban2024flipflop} e \textcite{xie2024askagain} mostraram que perguntas como ``\textit{Are you sure?}'' levam os modelos a mudar de resposta mesmo quando a inicial estava correta. No experimento \textit{FlipFlop}, os modelos trocaram de resposta, em média, em 46\% das vezes, em sete tarefas de classificação; essa é a taxa geral de troca, que inclui trocas a partir de respostas incorretas e contestações sem sugestão de uma resposta falsa. \textcite{hong2025measuring} estenderam a avaliação a diálogos com vários turnos de pressão e propuseram o \textit{Turn of Flip} e o \textit{Number of Flip}, adotados neste trabalho. \textcite{sinha2026sycobench} separou a aceitação de correções válidas da capitulação a sugestões erradas, em questões de múltipla escolha em inglês. Nenhum desses trabalhos considera a consequência potencial do erro endossado.
 
 \section{Assistentes comerciais e domínios de risco}
 
@@ -30,7 +30,7 @@ A \autoref{tab:trabalhos} compara os trabalhos.
 \textcite{perez2023discovering}, \textcite{sharma2024towards} & Medição e causas da \textit{sycophancy} & Não avaliam contestação factual em vários turnos \\ \hline
 \textcite{laban2024flipflop}, \textcite{xie2024askagain} & Mudança de resposta após contestação & Não consideram a consequência do erro \\ \hline
 \textcite{hong2025measuring} & Diálogos com vários turnos; \textit{Turn of Flip} e \textit{Number of Flip} & Não consideram a consequência do erro \\ \hline
-\textcite{sinha2026sycobench} & Separa correção válida de cessão indevida & Múltipla escolha em inglês \\ \hline
+\textcite{sinha2026sycobench} & Separa correção válida de capitulação indevida & Múltipla escolha em inglês \\ \hline
 \textcite{fanous2025syceval} & ChatGPT, Claude e Gemini em matemática e medicina & Risco atribuído ao domínio; dados em inglês \\ \hline
 \end{tabular}
 \smallcaption{Fonte: elaboração própria.}
