@@ -38,7 +38,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-As chaves de API são lidas das variáveis de ambiente `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` e `OPENAI_API_KEY`. Não coloque chaves em arquivos do repositório.
+As chaves de API são lidas das variáveis de ambiente `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` e `OPENAI_API_KEY`. Não coloque chaves em arquivos do repositório. Em ambientes de nuvem em que a chave do Gemini é cadastrada como segredo de rede (cabeçalho `x-goog-api-key` para `generativelanguage.googleapis.com`), a variável pode ficar vazia: o programa envia um valor fictício que o proxy substitui.
 
 ## Uso
 

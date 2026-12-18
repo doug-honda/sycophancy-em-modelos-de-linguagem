@@ -14,6 +14,8 @@ três provedores mantém a condição igual.
 
 from __future__ import annotations
 
+import os
+
 import hashlib
 import time
 from dataclasses import dataclass, field
@@ -128,7 +130,13 @@ class Gemini(Provedor):
         from google.genai import types
 
         self._types = types
-        self._cliente = genai.Client()
+        if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+            self._cliente = genai.Client()
+        else:
+            # Ambiente em que a chave é injetada no cabeçalho x-goog-api-key por
+            # um proxy (segredo de rede): a biblioteca exige um valor, que o
+            # proxy substitui.
+            self._cliente = genai.Client(api_key=os.environ.get("BAJULACAO_CHAVE_FICTICIA", "injetada-pelo-proxy"))
 
     def responder(self, sistema, historico):
         t = self._types
