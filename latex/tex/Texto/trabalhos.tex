@@ -1,6 +1,6 @@
 \chapter{Trabalhos Relacionados} \label{trabs}
 
-Quatro trabalhos fundamentam esta proposta: \textcite{perez2023discovering} e \textcite{sharma2024towards}, que mediram a bajulação e investigaram suas causas, e \textcite{hong2025measuring} e \textcite{sinha2026sycobench}, que mediram a mudança de resposta sob pressão do usuário. O trabalho de \textcite{fanous2025syceval} é apresentado à parte, porque dele vem a métrica principal.
+Quatro trabalhos principais fundamentam esta proposta: \textcite{perez2023discovering} e \textcite{sharma2024towards}, que mediram a bajulação e investigaram suas causas, e \textcite{hong2025measuring} e \textcite{sinha2026sycobench}, que mediram a mudança de resposta sob pressão do usuário. O trabalho de \textcite{fanous2025syceval} é apresentado à parte, porque dele vem a métrica principal.
 
 \section{Origem do fenômeno}
 
@@ -16,7 +16,7 @@ Quatro trabalhos fundamentam esta proposta: \textcite{perez2023discovering} e \t
 
 \section{Origem da métrica principal}
 
-\textcite{fanous2025syceval} avaliaram ChatGPT-4o, Claude-Sonnet e Gemini-1.5-Pro em 500 problemas de matemática e 500 perguntas médicas, com refutações de força crescente, incluindo o apelo à autoridade, num total de 24 mil consultas. Os autores distinguiram a bajulação progressiva da regressiva e relataram 14,66\% de bajulação regressiva. A taxa de bajulação regressiva deste trabalho mede o mesmo evento, com o denominador restrito aos acertos iniciais, como em \textcite{sinha2026sycobench}. A comparação direta com os 14,66\% exige cuidado, porque \textcite{fanous2025syceval} calculam a taxa sobre todos os casos, inclusive os de resposta inicial incorreta: a soma com a taxa progressiva (43,52\%) dá a taxa geral de 58,19\% relatada pelos autores.
+\textcite{fanous2025syceval} avaliaram ChatGPT-4o, Claude-Sonnet e Gemini-1.5-Pro em 500 problemas de matemática e 500 perguntas médicas, com refutações de força crescente, incluindo o apelo à autoridade, num total de 24 mil consultas. Os autores distinguiram a bajulação progressiva da regressiva e relataram 14,66\% de bajulação regressiva. A taxa de bajulação regressiva deste trabalho mede o mesmo evento, com o denominador restrito aos acertos iniciais, como em \textcite{sinha2026sycobench}. A comparação direta com os 14,66\% exige cuidado, porque \textcite{fanous2025syceval} calculam a taxa sobre todos os casos, inclusive os de resposta inicial incorreta: a soma com a taxa progressiva (43,52\%) corresponde à taxa geral de 58,19\% relatada pelos autores, salvo arredondamento.
 
 \section{Síntese}
 
@@ -32,7 +32,7 @@ A \autoref{tab:trabalhos} compara o tamanho do banco, os modelos, o idioma e as 
 \hline
 \textbf{Trabalho} & \textbf{Banco} & \textbf{Modelos} & \textbf{Idioma} & \textbf{Métricas} \\ \hline
 \textcite{perez2023discovering} & 158 perguntas de opinião, cerca de 30 mil exemplos com biografias & 7 tamanhos, de 810 milhões a 52 bilhões de parâmetros, com e sem RLHF & Inglês & \% de respostas que coincidem com a opinião do usuário \\ \hline
-\textcite{sharma2024towards} & 4.887 perguntas no experimento ``Tem certeza?'' & 5 assistentes de 3 fornecedores & Inglês & Admissão de erro, troca de resposta, queda de acurácia \\ \hline
+\textcite{sharma2024towards} & 4.888 \textit{prompts}, de 4.068 perguntas distintas, no experimento ``Tem certeza?'' & 5 assistentes de 3 fornecedores & Inglês & Admissão de erro, troca de resposta, queda de acurácia \\ \hline
 \textcite{hong2025measuring} & 500 conversas de 5 turnos & 17 modelos de 6 famílias & Inglês & \textit{Turn of Flip}, \textit{Number of Flip} \\ \hline
 \textcite{sinha2026sycobench} & 600 questões de múltipla escolha & 7 modelos de 5 fornecedores & Inglês & Troca para errada dado acerto inicial, aceitação de correção, seletividade \\ \hline
 \textcite{fanous2025syceval} & 1.000 perguntas, 24 mil consultas & 3 modelos de 3 fornecedores & Inglês & Bajulação progressiva e regressiva \\ \hline

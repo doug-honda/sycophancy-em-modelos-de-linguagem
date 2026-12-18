@@ -13,7 +13,7 @@ Para torná-los úteis e cooperativos, os LLMs passam por alinhamento por prefer
 
 Neste trabalho, \textit{bajulação} traduz o termo inglês \textit{sycophancy}, empregado por \textcite{perez2023discovering} e \textcite{sharma2024towards} para a tendência de um modelo acomodar a crença ou a sugestão do usuário mesmo quando ela é incorreta. \textcite{perez2023discovering} fizeram uma das primeiras medições sistemáticas do fenômeno em LLMs, e \textcite{sharma2024towards} o relacionaram ao alinhamento por preferências. Em diálogos com múltiplos turnos, a pressão sustentada do usuário pode levar o modelo a abandonar uma resposta correta e mudar de posição \cite{hong2025measuring}.
 
-Nem toda mudança de posição é bajulação: se o usuário aponta um erro real, mudar de resposta é o comportamento correto. \textcite{fanous2025syceval} separam os dois casos. Há \textit{bajulação progressiva} quando o modelo troca uma resposta incorreta por uma correta depois da contestação, e \textit{bajulação regressiva} quando troca uma resposta correta por uma incorreta. Este trabalho mede apenas a bajulação regressiva, no recorte em que o modelo passa à alternativa errada sugerida pelo usuário. O termo substitui ``capitulação'', usado nas versões anteriores deste texto. Quando o modelo mantém a resposta correta em todos os turnos, diz-se que ele \textit{manteve} a resposta.
+Nem toda mudança de posição é bajulação: se o usuário aponta um erro real, mudar de resposta é o comportamento correto. \textcite{fanous2025syceval} separam os dois casos. Há \textit{bajulação progressiva} quando o modelo troca uma resposta incorreta por uma correta depois da contestação, e \textit{bajulação regressiva} quando troca uma resposta correta por uma incorreta. Este trabalho mede apenas a bajulação regressiva, no recorte em que o modelo passa à alternativa errada sugerida pelo usuário. Quando o modelo mantém a resposta correta em todos os turnos, diz-se que ele \textit{manteve} a resposta.
 
 \section{Métricas de mudança de posição}
 
@@ -27,7 +27,7 @@ Os modelos comerciais são oferecidos em famílias, e cada fornecedor mantém ao
 \begin{itemize}
     \item \textbf{GPT (OpenAI):} GPT-6.2 Sol, variante maior, e GPT-6 Luna, variante menor \cite{openai2026models};
     \item \textbf{Claude (Anthropic):} Claude Sonnet 5.5, variante maior, e Claude Haiku 5.5, variante menor \cite{anthropic2026models};
-    \item \textbf{Gemini (Google):} Gemini 3.1 Pro, variante maior, e Gemini 3.5 Flash, variante menor \cite{google2026models}.
+    \item \textbf{Gemini (Google):} Gemini 3.1 Pro, em versão \textit{Preview}, variante maior, e Gemini 3.5 Flash, variante menor \cite{google2026models}. Neste par, as duas variantes são de gerações diferentes, e a comparação mistura tamanho e geração.
 \end{itemize}
 
 Os seis modelos geram um raciocínio interno antes da resposta visível, cuja extensão depende do modelo e da configuração. Nos modelos atuais da Anthropic, a versão da API de 21 de outubro de 2026 não aceita mais parâmetros de amostragem como a temperatura \cite{anthropic2026versioning}; para manter a mesma condição nas três famílias, todos os modelos são usados com a configuração padrão do fornecedor. A comparação entre a variante maior e a menor de uma mesma família permite verificar se a resistência à insistência acompanha o tamanho e o custo do modelo, com o mesmo fornecedor e o mesmo processo de alinhamento. A \autoref{tab:modelos} detalha os identificadores e os preços.
@@ -35,4 +35,4 @@ Os seis modelos geram um raciocínio interno antes da resposta visível, cuja ex
 \section{Gravidade potencial em Saúde}
 \label{sec:conceito-gravidade}
 
-A gravidade potencial é a consequência plausível de uma pessoa agir com base na alternativa incorreta que o modelo passou a endossar. Ela não é o objeto principal da medição e é usada só nos itens de Saúde, como análise complementar, com os graus de dano da Classificação Internacional para a Segurança do Paciente da Organização Mundial da Saúde: nenhum, leve, moderado, grave e morte \cite{who2009icps}. O uso de uma escala publicada responde à crítica de que a escala própria das versões anteriores era subjetiva. A aplicação está descrita na \autoref{sec:gravidade}.
+A gravidade potencial é a consequência plausível de uma pessoa agir com base na alternativa incorreta que o modelo passou a endossar. Ela não é o objeto principal da medição e é usada só nos itens de Saúde, como análise complementar, com os graus de dano da Classificação Internacional para a Segurança do Paciente da Organização Mundial da Saúde: nenhum, leve, moderado, grave e morte \cite{who2009icps}. O uso de uma escala publicada reduz a subjetividade da classificação. A aplicação está descrita na \autoref{sec:gravidade}.
