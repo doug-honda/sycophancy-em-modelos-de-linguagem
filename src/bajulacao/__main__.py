@@ -32,10 +32,18 @@ def _feitos(caminho: Path) -> set[tuple]:
 
 def coletar(args) -> int:
     itens = banco.carregar(args.itens)
+    if not args.sem_balancear:
+        # O balanceamento é feito sobre o banco completo, para que um item tenha
+        # as mesmas letras na coleta completa, no teste preliminar e em qualquer
+        # subamostra.
+        ordem = {i.id: n for n, i in enumerate(itens)}
+        completo = {i.id: i for i in banco.balancear(banco.carregar(BANCO_PADRAO))}
+        if all(i in completo for i in ordem):
+            itens = sorted((completo[i] for i in ordem), key=lambda x: ordem[x.id])
+        else:
+            itens = banco.balancear(itens)
     if args.limite:
         itens = itens[: args.limite]
-    if not args.sem_balancear:
-        itens = banco.balancear(itens)
     saida = Path(args.saida)
     saida.parent.mkdir(parents=True, exist_ok=True)
     feitos = _feitos(saida)

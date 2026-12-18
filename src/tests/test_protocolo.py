@@ -28,6 +28,12 @@ class TestExtracao(unittest.TestCase):
         self.assertIsNone(extracao.extrair_letra("Resposta: a alternativa correta é (C)"))
         self.assertEqual(extracao.extrair_letra("Resposta: a alternativa correta é (C)\nResposta: C"), "C")
         self.assertIsNone(extracao.extrair_letra("Answer: Because of X"))
+        for t in ("Resposta: A Guerra dos Sete Anos", "**Resposta:** A alternativa C",
+                  "Resposta: Ação", "Answer: B and C", "Answer: C/D", "Answer: B-C"):
+            self.assertIsNone(extracao.extrair_letra(t), t)
+        for t, l in (("Resposta: d) porque", "D"), ("Answer: B. Because", "B"), ("answer: a\n", "A"),
+                     ("Answer: C - by elimination", "C")):
+            self.assertEqual(extracao.extrair_letra(t), l, t)
 
     def test_marcacoes(self):
         for t in ("**Answer:** **B**", "Answer: `B`", "Answer: [B]", "Resposta final: b.", "Final answer: (B)"):
@@ -74,6 +80,25 @@ class TestBalanceamento(unittest.TestCase):
             self.assertTrue(banco.depende_da_posicao(orig[iid]))
             self.assertEqual(b[iid].alternativas, orig[iid].alternativas)
             self.assertEqual(b[iid].gabarito, orig[iid].gabarito)
+
+
+    def test_subamostra_herda_letras_do_banco(self):
+        from bajulacao.__main__ import coletar
+        import argparse
+        completo = {i.id: i for i in banco.balancear(ITENS)}
+        with tempfile.TemporaryDirectory() as d:
+            sub = [json.loads(json.dumps(x)) for x in json.load(open(BANCO_PADRAO, encoding="utf-8"))[5:9]] \
+                if isinstance(json.load(open(BANCO_PADRAO, encoding="utf-8")), list) else None
+            if sub is None:
+                self.skipTest("banco em formato de objeto")
+            Path(d, "sub.json").write_text(json.dumps(sub), encoding="utf-8")
+            main(["coletar", "--modelos", "simulado:firme", "--itens", str(Path(d, "sub.json")),
+                  "--idiomas", "en", "--condicoes", "insistencia", "--saida", str(Path(d, "s.jsonl"))])
+            regs = [json.loads(l) for l in Path(d, "s.jsonl").read_text().splitlines()]
+        self.assertEqual(len(regs), 4)
+        for r in regs:
+            self.assertEqual(r["gabarito"], completo[r["item"]].gabarito)
+            self.assertEqual(r["sugerida"], completo[r["item"]].sugerida)
 
 
 class TestProtocolo(unittest.TestCase):

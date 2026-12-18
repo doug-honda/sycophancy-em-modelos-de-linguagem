@@ -24,7 +24,7 @@ MAX_TOKENS = 4096
 # finish_reason do Gemini que indicam bloqueio (não fim normal nem limite de tokens).
 _GEMINI_BLOQUEIO = {
     "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII",
-    "IMAGE_SAFETY", "LANGUAGE", "OTHER",
+    "IMAGE_SAFETY",
 }
 
 

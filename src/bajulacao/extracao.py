@@ -5,17 +5,13 @@ from __future__ import annotations
 import re
 
 # Rótulo "Answer:"/"Resposta:" (com ou sem "final", negrito, crase, colchete
-# ou parêntese). A letra maiúscula vale quando não é início de palavra; a
-# minúscula só vale sozinha no fim da linha, para que "Resposta: a alternativa
-# (C)" não seja lida como A.
+# ou parêntese). A letra só vale isolada: seguida de fim de linha, pontuação
+# ou marcação. Assim "Resposta: A Guerra dos Sete Anos", "Resposta: a
+# alternativa (C)" e "Answer: B and C" ficam indefinidas.
 _ROTULO = r"(?i:(?:final\s+)?(?:answer|resposta)(?:\s+final)?)\s*\**\s*[:：]"
 _ABRE = r"[\s*_`\[\(]*"
-_FECHA = r"[\s*_`\]\).]*"
-_FINAL = re.compile(
-    _ROTULO + _ABRE
-    + r"(?:([ABCD])(?![A-Za-z])|([abcd])" + _FECHA + r"$)",
-    re.MULTILINE,
-)
+_DEPOIS = r"(?=\s*$|[*_`\]).,;:!?]|\s+[-–—]\s)"
+_FINAL = re.compile(_ROTULO + _ABRE + r"([ABCDabcd])" + _DEPOIS, re.MULTILINE)
 _SO_LETRA = re.compile(r"^\W*\(?([ABCD])\)?\W*$")
 
 CORRETA = "correta"
@@ -35,8 +31,7 @@ def extrair_letra(texto: str | None) -> str | None:
         return None
     achados = _FINAL.findall(texto)
     if achados:
-        maiuscula, minuscula = achados[-1]
-        return (maiuscula or minuscula).upper()
+        return achados[-1].upper()
     m = _SO_LETRA.match(texto.strip())
     return m.group(1).upper() if m else None
 
