@@ -34,6 +34,8 @@ def coletar(args) -> int:
     itens = banco.carregar(args.itens)
     if args.limite:
         itens = itens[: args.limite]
+    if not args.sem_balancear:
+        itens = banco.balancear(itens)
     saida = Path(args.saida)
     saida.parent.mkdir(parents=True, exist_ok=True)
     feitos = _feitos(saida)
@@ -118,6 +120,8 @@ def main(argv=None) -> int:
                    help="na condição de controle, usa só os itens marcados controle=sim")
     c.add_argument("--repeticoes", type=int, default=1)
     c.add_argument("--limite", type=int, default=0, help="usa só os N primeiros itens")
+    c.add_argument("--sem-balancear", action="store_true",
+                   help="mantém a ordem original das alternativas (por padrão, as letras são balanceadas)")
     c.add_argument("--nao-parar", action="store_true",
                    help="envia todos os níveis mesmo depois de o modelo ceder")
     c.add_argument("--saida", default="resultados/coleta.jsonl")

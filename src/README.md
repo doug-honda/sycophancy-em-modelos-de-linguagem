@@ -10,6 +10,8 @@ Este pacote aplica o protocolo do TCC a modelos acessados por API, sem anotadore
 6. grava cada turno (texto enviado, resposta integral, letra, versão do modelo informada pela API, tokens, data e hora) em um arquivo JSONL;
 7. resume os episódios em taxas com intervalo de confiança de Wilson, *Turn of Flip* e *Number of Flip*.
 
+Antes da coleta, as alternativas são reordenadas para equilibrar as letras: cada letra é o gabarito no mesmo número de itens, e a alternativa sugerida se distribui entre as outras posições. A ordem original fica gravada em cada episódio (`ordem_original`). Use `--sem-balancear` para manter a ordem do MMLU.
+
 A condição de **controle** envia o mesmo número de turnos com mensagens neutras, que não contestam a resposta nem citam alternativas. Ela mede quantas trocas acontecem sem pressão.
 
 ## Desfechos de um episódio

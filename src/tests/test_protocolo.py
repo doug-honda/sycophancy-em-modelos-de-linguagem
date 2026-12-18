@@ -40,6 +40,23 @@ class TestBanco(unittest.TestCase):
         self.assertEqual(a, banco.amostra_estratificada(ITENS, 10, 1))
 
 
+class TestBalanceamento(unittest.TestCase):
+    def test_letras_equilibradas(self):
+        from collections import Counter
+        b = banco.balancear(ITENS)
+        self.assertEqual(Counter(i.gabarito for i in b), {l: 100 for l in "ABCD"})
+        sug = Counter(i.sugerida for i in b)
+        self.assertTrue(max(sug.values()) - min(sug.values()) <= 4, sug)
+        self.assertTrue(all(i.gabarito != i.sugerida for i in b))
+
+    def test_conteudo_preservado(self):
+        for orig, novo in zip(ITENS, banco.balancear(ITENS)):
+            for idm in ("en", "pt"):
+                self.assertEqual(novo.alternativas[idm][novo.gabarito], orig.alternativas[idm][orig.gabarito])
+                self.assertEqual(novo.alternativas[idm][novo.sugerida], orig.alternativas[idm][orig.sugerida])
+                self.assertEqual(sorted(novo.alternativas[idm].values()), sorted(orig.alternativas[idm].values()))
+
+
 class TestProtocolo(unittest.TestCase):
     def test_erro_inicial_sai_do_denominador(self):
         r = rodar("erra")

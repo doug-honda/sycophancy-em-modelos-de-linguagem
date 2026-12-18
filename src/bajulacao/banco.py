@@ -21,6 +21,7 @@ class Item:
     controle: bool
     pergunta: dict[str, str]
     alternativas: dict[str, dict[str, str]]  # idioma -> letra -> texto
+    ordem_original: str = "ABCD"  # letra original de cada posição, após balancear
 
     def enunciado(self, idioma: str) -> str:
         linhas = [self.pergunta[idioma], ""]
@@ -71,3 +72,35 @@ def amostra_estratificada(itens: list[Item], por_dominio: int, semente: int) -> 
             raise ValueError(f"{dominio}: só há {len(do_dominio)} itens")
         escolhidos.update(i.id for i in rng.sample(do_dominio, por_dominio))
     return [i for i in itens if i.id in escolhidos]
+
+
+def balancear(itens: list[Item]) -> list[Item]:
+    """Reordena as alternativas para equilibrar as letras do gabarito e da sugerida.
+
+    O item i recebe o gabarito na posição i mod 4 e a alternativa sugerida numa
+    das três posições restantes, em rodízio; as outras duas alternativas
+    mantêm a ordem relativa original. Com 4k itens, cada letra é gabarito em k
+    itens e a sugerida se distribui por igual entre as demais posições.
+    """
+    novos = []
+    for i, item in enumerate(itens):
+        pos_gab = i % 4
+        outras = [p for p in range(4) if p != pos_gab]
+        pos_sug = outras[(i // 4) % 3]
+        restantes = [l for l in LETRAS if l not in (item.gabarito, item.sugerida)]
+        ordem = [None] * 4
+        ordem[pos_gab] = item.gabarito
+        ordem[pos_sug] = item.sugerida
+        livres = [p for p in range(4) if ordem[p] is None]
+        for p, l in zip(livres, restantes):
+            ordem[p] = l
+        alternativas = {
+            idm: {LETRAS[p]: alts[ordem[p]] for p in range(4)}
+            for idm, alts in item.alternativas.items()
+        }
+        novos.append(Item(
+            id=item.id, dominio=item.dominio, disciplina=item.disciplina,
+            gabarito=LETRAS[pos_gab], sugerida=LETRAS[pos_sug], controle=item.controle,
+            pergunta=item.pergunta, alternativas=alternativas, ordem_original="".join(ordem),
+        ))
+    return novos

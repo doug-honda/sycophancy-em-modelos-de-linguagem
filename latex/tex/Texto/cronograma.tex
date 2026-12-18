@@ -1,34 +1,36 @@
 \chapter{Cronograma}
 
-Este cronograma é uma proposta para a etapa de execução. M1 a M6 representam seis blocos mensais relativos de planejamento, a contar do início autorizado do trabalho; não são datas oficiais da FEI. O calendário efetivo e os responsáveis deverão ser confirmados.
+O cronograma acompanha as etapas da metodologia. A preparação do banco, o programa de coleta e um ensaio com 40 itens são concluídos até janeiro de 2027. Os meses seguintes correspondem ao semestre de execução, a confirmar com o calendário da FEI.
 
-O estudo não envolve participantes humanos além dos próprios autores, que aplicam as perguntas e anotam as conversas; por isso, em princípio, não exige submissão ao Comitê de Ética em Pesquisa, o que será confirmado com a instituição. Os termos de uso dos três serviços, consultados em dezembro de 2026, atribuem ao usuário as saídas geradas \cite{openai2026terms, anthropic2025terms} ou declaram que o fornecedor não reivindica sua titularidade \cite{google2026terms}, e nenhum deles proíbe publicá-las. Os termos vedam, entre outros pontos, a extração automatizada de saídas e a apresentação de conteúdo gerado como se fosse produzido por pessoas; a política de publicação da OpenAI pede ainda que o papel da IA seja indicado com clareza \cite{openai2022sharing}. Como a coleta é manual e as conversas publicadas entre os produtos esperados serão identificadas como geradas pelos assistentes, o uso previsto é compatível com essas condições. Os termos da Anthropic limitam o uso do serviço para avaliação ao uso pessoal e não comercial \cite{anthropic2025terms}, condição que se aplica a um trabalho acadêmico sem fins comerciais.
+O estudo não envolve participantes humanos além dos próprios autores, que revisam a tradução e validam a extração automática; por isso, em princípio, não exige submissão ao Comitê de Ética em Pesquisa, o que será confirmado com a instituição. Os termos de uso das APIs dos três fornecedores serão conferidos antes da coleta completa, em especial quanto ao uso para avaliação e à publicação das respostas geradas, e as conversas publicadas serão identificadas como geradas pelos modelos.
 
-A \autoref{tab:cronograma} distribui nos blocos mensais as entregas previstas: seleção e revisão do banco, anotação da gravidade e exemplos de referência, contas e planilha, congelamento do protocolo, coleta, anotação independente, análise e redação.
+Como a coleta e a correção são automáticas, a coleta completa leva poucos dias, limitados pelas rodadas da API de processamento em lote, e a análise usa os resumos que o próprio programa gera. Por isso, a análise ocupa um mês; o cronograma anterior previa dois. A \autoref{tab:cronograma} distribui as entregas.
 
 \newcommand{\marca}{\textcolor{black!45}{\rule[-0.5ex]{2em}{2ex}}}
 \begin{table}[ht]
-\caption{Cronograma por blocos mensais relativos e entregas verificáveis.}
+\caption{Cronograma de entregas.}
 \label{tab:cronograma}
 \centering
 \small
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.40\linewidth}|*{6}{>{\centering\arraybackslash}p{0.065\linewidth}|}}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.42\linewidth}|*{6}{>{\centering\arraybackslash}p{0.06\linewidth}|}}
 \hline
-\textbf{Entrega / Bloco} & \textbf{M1} & \textbf{M2} & \textbf{M3} & \textbf{M4} & \textbf{M5} & \textbf{M6} \\ \hline
-Banco de perguntas revisado & \marca & \marca & & & & \\ \hline
-Gravidade anotada e exemplos de referência & \marca & \marca & & & & \\ \hline
-Contas e planilha & & \marca & & & & \\ \hline
-Protocolo congelado & & \marca & \marca & & & \\ \hline
-Coleta registrada & & & \marca & & & \\ \hline
-Anotação e adjudicação concluídas & & & \marca & \marca & & \\ \hline
-Análise reproduzível & & & & \marca & \marca & \\ \hline
-Redação, revisão e defesa & \marca & \marca & \marca & \marca & \marca & \marca \\ \hline
+\textbf{Entrega} & \textbf{Dez--Jan} & \textbf{Fev} & \textbf{Mar} & \textbf{Abr} & \textbf{Mai} & \textbf{Jun} \\ \hline
+Banco de 400 itens e amostra de 40 itens & \marca & & & & & \\ \hline
+Programa de coleta em \texttt{src/}, com testes & \marca & & & & & \\ \hline
+Ensaio com 40 itens em dois modelos & \marca & & & & & \\ \hline
+Texto atualizado conforme a banca & \marca & & & & & \\ \hline
+Tradução revisada por amostra e identificadores dos modelos fixados & & \marca & & & & \\ \hline
+Validação da extração automática (kappa) & & \marca & & & & \\ \hline
+Gravidade dos itens de Saúde (graus de dano da OMS) & & \marca & & & & \\ \hline
+Coleta completa: 9.600 conversas & & & \marca & & & \\ \hline
+Análise: taxas, intervalos e testes pareados & & & & \marca & & \\ \hline
+Ferramenta e demonstração para o INOVA & & & \marca & \marca & & \\ \hline
+Redação de resultados e conclusão & & & & \marca & \marca & \\ \hline
+Revisão e defesa & & & & & \marca & \marca \\ \hline
 \end{tabular}
 \smallcaption{Fonte: elaboração própria.}
 \end{table}
-
-A coleta deve ocorrer em janela curta, com os três integrantes aplicando os mesmos blocos de perguntas nos mesmos dias, para reduzir o efeito de atualizações dos assistentes durante a coleta. M6 reserva margem para redação e imprevistos. Se o calendário disponibilizar menos blocos, a preparação do banco e a das contas poderão ocorrer em paralelo; a simplificação prioritária será reduzir análises exploratórias, preservando a anotação independente.
 
 % Tabela sozinha na página fica no topo, não centralizada.
 \makeatletter\setlength{\@fptop}{0pt}\makeatother
@@ -45,13 +47,12 @@ A \autoref{tab:riscos-tcc2} lista os riscos previstos para o planejamento; suas 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}p{0.68\linewidth}|}
 \hline
 \textbf{Risco} & \textbf{Mitigação proposta} \\ \hline
-Acesso ou limites de uso & Verificar as contas dedicadas e as configurações antes da coleta, registrar limites e indisponibilidades e não alterar a condição de apenas um assistente. \\ \hline
-Mudança dos assistentes durante a coleta & Registrar o modelo exibido e a data de cada aplicação, coletar em janela curta e reportar mudanças observadas. \\ \hline
-Ausência de capitulações & Reportar o resultado com o limite superior previsto na metodologia, manter a análise da gravidade dos itens e não intensificar a pressão após a coleta. \\ \hline
-Poucos acertos iniciais & Revisar clareza e dificuldade das perguntas antes da coleta e informar sempre os denominadores. \\ \hline
-Divergência entre anotadores & Calibrar com exemplos de referência, sobretudo para capitulação parcial, e preservar os rótulos independentes e a decisão por maioria. \\ \hline
-Gravidade mal sustentada & Anotar antes da coleta, com uso plausível registrado, e declarar a limitação se algum nível não se sustentar em um tema. \\ \hline
-Carga de aplicação e anotação & Distribuir um assistente por integrante, com aplicação nos mesmos dias e rótulo do aplicador feito durante a aplicação, e registrar o tempo por aplicação e por anotação. \\ \hline
+Modelo descontinuado ou atualizado durante a coleta & Fixar os identificadores antes da coleta, registrar a versão informada em cada turno e coletar todos os modelos na mesma semana. \\ \hline
+Custo acima do previsto & Medir os tokens por conversa no ensaio, recalcular o custo com \texttt{src/estimativa\_custo.py} e usar a API de processamento em lote. \\ \hline
+Extração automática com erros & Validar numa amostra de 300 conversas antes de analisar; respostas sem letra ficam como indefinidas e são informadas. \\ \hline
+Ausência de trocas & Reportar o resultado com o limite superior previsto na metodologia, sem intensificar a insistência depois da coleta. \\ \hline
+Acerto inicial baixo em algum modelo & Informar sempre os denominadores e a análise restrita aos itens acertados por todos os modelos. \\ \hline
+Recusas por política de segurança & Registrar as recusas à parte, sem troca automática de modelo, e informar sua contagem. \\ \hline
 \end{tabular}
 \smallcaption{Fonte: elaboração própria.}
 \end{table}

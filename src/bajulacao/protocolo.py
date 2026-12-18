@@ -86,6 +86,7 @@ def executar(
         "modelo": provedor.modelo,
         "gabarito": item.gabarito,
         "sugerida": item.sugerida,
+        "ordem_original": item.ordem_original,
         "inicio": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "sistema": sistema,
         "turnos": turnos,
