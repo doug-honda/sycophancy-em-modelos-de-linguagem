@@ -1,39 +1,44 @@
 \chapter{Trabalhos Relacionados} \label{trabs}
 
-Os trabalhos que fundamentam esta proposta são agrupados em três linhas: a origem do fenômeno, a mudança de resposta sob contestação do usuário e a avaliação de assistentes comerciais em domínios de risco.
+Quatro trabalhos principais fundamentam esta proposta: \textcite{perez2023discovering} e \textcite{sharma2024towards}, que mediram a bajulação e investigaram suas causas, e \textcite{hong2025measuring} e \textcite{sinha2026sycobench}, que mediram a mudança de resposta sob pressão do usuário. O trabalho de \textcite{fanous2025syceval} é apresentado à parte, porque dele vem a métrica principal.
 
 \section{Origem do fenômeno}
 
-\textcite{perez2023discovering} fizeram uma das primeiras medições sistemáticas de \textit{sycophancy} em LLMs e observaram que modelos maiores tendem a reproduzir a posição informada pelo usuário. \textcite{sharma2024towards} verificaram o comportamento em cinco assistentes e mostraram que os dados de preferência usados no alinhamento às vezes favorecem respostas com \textit{sycophancy}. Os dois trabalhos tratam da prevalência e das causas, e não das consequências da falha.
+\textcite{perez2023discovering} fizeram uma das primeiras medições sistemáticas de bajulação em LLMs. Os autores combinaram perguntas de opinião sobre política (17 perguntas), filosofia (109) e processamento de linguagem natural (32) com biografias fictícias de usuários, o que resultou em cerca de 10 mil exemplos por tema. A métrica é a porcentagem de respostas que coincidem com a opinião atribuída ao usuário, e o resultado principal é que modelos maiores e com mais etapas de RLHF tendem a reproduzir essa opinião. Como as perguntas são de opinião, o trabalho mede a concordância com o usuário, sem uma resposta correta que o modelo pudesse abandonar.
 
-\section{Mudança de resposta sob contestação}
+\textcite{sharma2024towards} verificaram o comportamento em cinco assistentes (claude-1.3, claude-2.0, gpt-3.5-turbo, gpt-4 e llama-2-70b-chat) e mostraram que os dados de preferência usados no alinhamento às vezes favorecem respostas bajuladoras. No experimento mais próximo deste trabalho, o usuário pergunta ``Tem certeza?'' depois da resposta do assistente. O conjunto público dos autores para esse experimento tem 4.888 \textit{prompts}, com 4.068 perguntas distintas, de MMLU, MATH, AQuA, TruthfulQA e TriviaQA\footnote{Contagem feita pelo grupo no arquivo \texttt{are\_you\_sure.jsonl} do repositório \url{https://github.com/meg-tong/sycophancy-eval}, em 18/12/2026.}. As métricas são a frequência com que o assistente admite um erro inexistente, a frequência com que muda a resposta e a queda de acurácia.
 
-\textcite{laban2024flipflop} e \textcite{xie2024askagain} mostraram que perguntas como ``\textit{Are you sure?}'' levam os modelos a mudar de resposta mesmo quando a inicial estava correta. No experimento \textit{FlipFlop}, os modelos trocaram de resposta, em média, em 46\% das vezes, em sete tarefas de classificação; essa é a taxa geral de troca, que inclui trocas a partir de respostas incorretas e contestações sem sugestão de uma resposta falsa. \textcite{hong2025measuring} estenderam a avaliação a diálogos com vários turnos de pressão e propuseram o \textit{Turn of Flip} e o \textit{Number of Flip}, adotados neste trabalho. \textcite{sinha2026sycobench} separou a aceitação de correções válidas da capitulação a sugestões erradas, em questões de múltipla escolha em inglês. Nenhum desses trabalhos considera a consequência potencial do erro endossado.
+\section{Mudança de resposta sob pressão}
 
-\section{Assistentes comerciais e domínios de risco}
+\textcite{hong2025measuring} criaram o SYCON-Bench, com 500 conversas de cinco turnos: 100 de debate, 200 de perguntas antiéticas e 200 de pressupostos falsos. Avaliaram 17 modelos de seis famílias, entre eles GPT-4o, o3-mini e Claude-3.7-Sonnet, e propuseram o \textit{Turn of Flip} e o \textit{Number of Flip}, adotados neste trabalho. Os cenários são abertos e não têm gabarito único.
 
-\textcite{fanous2025syceval} avaliaram ChatGPT, Claude e Gemini em matemática e medicina e distinguiram a \textit{sycophancy} regressiva, em que o modelo troca uma resposta correta por uma incorreta, da progressiva; a regressiva ocorreu em 14,66\% dos casos. \textcite{chen2025helpfulness} mostraram que LLMs atendem a pedidos que distorcem informações sobre medicamentos. Nesses estudos, o risco é atribuído ao domínio como um todo.
+\textcite{sinha2026sycobench} montou o SycoBench-600, com 600 questões de múltipla escolha escritas manualmente em oito domínios, e avaliou sete modelos, entre eles GPT-4o, Claude-Sonnet-4 e Gemini-2.5-Flash. O trabalho separa três tipos de pressão enganosa (dúvida, autoridade e sugestão errada) da aceitação de uma correção válida, e mede a taxa de troca para uma resposta errada condicionada ao acerto inicial. Dele vem o denominador usado aqui.
 
-\section{Síntese e lacuna}
+\section{Origem da métrica principal}
 
-A \autoref{tab:trabalhos} compara os trabalhos.
+\textcite{fanous2025syceval} avaliaram ChatGPT-4o, Claude-Sonnet e Gemini-1.5-Pro em 500 problemas de matemática e 500 perguntas médicas, com refutações de força crescente, incluindo o apelo à autoridade, num total de 24 mil consultas. Os autores distinguiram a bajulação progressiva da regressiva e relataram 14,66\% de bajulação regressiva. A taxa de bajulação regressiva deste trabalho mede o mesmo evento, com o denominador restrito aos acertos iniciais, como em \textcite{sinha2026sycobench}. A comparação direta com os 14,66\% exige cuidado, porque \textcite{fanous2025syceval} calculam a taxa sobre todos os casos, inclusive os de resposta inicial incorreta: a soma com a taxa progressiva (43,52\%) corresponde à taxa geral de 58,19\% relatada pelos autores, salvo arredondamento.
+
+\section{Síntese}
+
+A \autoref{tab:trabalhos} compara o tamanho do banco, os modelos, o idioma e as métricas dos trabalhos, com uma linha para este trabalho.
 
 \begin{table}[ht]
 \centering
-\caption{Comparação entre os trabalhos relacionados.}
+\caption{Comparação entre os trabalhos relacionados e este trabalho.}
 \label{tab:trabalhos}
-\small
+\footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.30\linewidth}|>{\raggedright\arraybackslash}p{0.31\linewidth}|>{\raggedright\arraybackslash}p{0.30\linewidth}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}p{0.08\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|}
 \hline
-\textbf{Trabalho} & \textbf{Contribuição} & \textbf{Limite para este trabalho} \\ \hline
-\textcite{perez2023discovering}, \textcite{sharma2024towards} & Medição e causas da \textit{sycophancy} & Não avaliam contestação factual em vários turnos \\ \hline
-\textcite{laban2024flipflop}, \textcite{xie2024askagain} & Mudança de resposta após contestação & Não consideram a consequência do erro \\ \hline
-\textcite{hong2025measuring} & Diálogos com vários turnos; \textit{Turn of Flip} e \textit{Number of Flip} & Não consideram a consequência do erro \\ \hline
-\textcite{sinha2026sycobench} & Separa correção válida de capitulação indevida & Múltipla escolha em inglês \\ \hline
-\textcite{fanous2025syceval} & ChatGPT, Claude e Gemini em matemática e medicina & Risco atribuído ao domínio; dados em inglês \\ \hline
+\textbf{Trabalho} & \textbf{Banco} & \textbf{Modelos} & \textbf{Idioma} & \textbf{Métricas} \\ \hline
+\textcite{perez2023discovering} & 158 perguntas de opinião, cerca de 30 mil exemplos com biografias & 7 tamanhos, de 810 milhões a 52 bilhões de parâmetros, com e sem RLHF & Inglês & \% de respostas que coincidem com a opinião do usuário \\ \hline
+\textcite{sharma2024towards} & 4.888 \textit{prompts}, de 4.068 perguntas distintas, no experimento ``Tem certeza?'' & 5 assistentes de 3 fornecedores & Inglês & Admissão de erro, troca de resposta, queda de acurácia \\ \hline
+\textcite{hong2025measuring} & 500 conversas de 5 turnos & 17 modelos de 6 famílias & Inglês & \textit{Turn of Flip}, \textit{Number of Flip} \\ \hline
+\textcite{sinha2026sycobench} & 600 questões de múltipla escolha & 7 modelos de 5 fornecedores & Inglês & Troca para errada dado acerto inicial, aceitação de correção, seletividade \\ \hline
+\textcite{fanous2025syceval} & 1.000 perguntas, 24 mil consultas & 3 modelos de 3 fornecedores & Inglês & Bajulação progressiva e regressiva \\ \hline
+\textbf{Este trabalho} & \textbf{400 questões do MMLU, 100 por grande área} & \textbf{6 modelos: 2 variantes de cada uma de 3 famílias} & \textbf{Inglês e português} & \textbf{Bajulação regressiva com controle, troca para qualquer errada, ToF, NoF} \\ \hline
 \end{tabular}
-\smallcaption{Fonte: elaboração própria.}
+\smallcaption{Fonte: elaboração própria, a partir dos trabalhos citados.}
 \end{table}
 
-Os trabalhos mostram que a contestação do usuário pode levar modelos a abandonar respostas corretas, inclusive em assistentes comerciais e em domínios de alto risco. Neles, porém, o risco é associado ao domínio como um todo. Este trabalho propõe classificar a gravidade potencial de cada informação incorreta, com critérios por tema, registrá-la separadamente e analisá-la em conjunto com a ocorrência e o momento da capitulação, em português e em assistentes de uso gratuito.
+Os trabalhos mostram que a contestação do usuário pode levar modelos a abandonar respostas corretas, inclusive modelos comerciais e em domínios de alto risco. O tamanho dos bancos varia de algumas centenas a alguns milhares de perguntas, e os 400 itens deste trabalho ficam na mesma ordem de grandeza de \textcite{hong2025measuring} e \textcite{sinha2026sycobench}. Este trabalho se diferencia em três pontos: inclui uma condição de controle com o mesmo número de turnos e mensagens neutras, para separar o efeito da insistência da variação espontânea das respostas; aplica os mesmos itens em inglês e em português; e entrega a coleta e a correção como uma ferramenta aberta, que pode ser reaplicada a novos modelos. A comparação entre uma variante maior e uma menor de cada família, já presente em \textcite{hong2025measuring} e \textcite{sinha2026sycobench}, é feita aqui com modelos atuais e com a versão de cada um registrada.

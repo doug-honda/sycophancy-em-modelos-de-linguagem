@@ -1,0 +1,17 @@
+dominio,disciplina,redux_total,redux_ok,sem_correspondencia,duplicado,gabarito_divergente,traducao_vazia,excede_1200,alternativa_composta,elegiveis
+Saúde,clinical_knowledge,100,99,0,1,0,0,0,0,98
+Saúde,college_medicine,100,87,0,2,0,0,1,1,83
+Saúde,professional_medicine,100,99,0,0,0,0,11,0,88
+Saúde,nutrition,100,97,0,2,0,0,0,5,90
+Saúde,medical_genetics,100,100,0,0,0,0,0,1,99
+Tecnologia,computer_security,100,97,0,0,0,0,0,4,93
+Tecnologia,college_computer_science,100,97,0,0,0,0,0,2,95
+Tecnologia,high_school_computer_science,100,100,0,0,0,0,1,5,94
+Tecnologia,machine_learning,100,89,0,2,0,0,0,12,75
+História,high_school_world_history,100,99,0,0,0,0,60,0,39
+História,high_school_us_history,100,100,0,0,0,0,74,0,26
+História,high_school_european_history,100,91,0,2,0,0,66,0,23
+História,prehistory,100,100,0,1,0,0,0,9,90
+Economia,high_school_macroeconomics,100,97,0,1,0,0,0,1,95
+Economia,high_school_microeconomics,100,98,1,4,0,0,0,1,92
+Economia,econometrics,100,97,0,0,0,0,0,0,97

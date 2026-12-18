@@ -3,8 +3,13 @@
 %%  Um \servicoExterno{fornecedor}{data}{valor} por item.
 %%  - data: texto livre (ex.: 15/03/2027)
 %%  - valor: número com ponto decimal, sem R$ (ex.: 1200.00)
+%%
+%%  Custo provável de API da coleta completa, com a API de processamento em
+%%  lote e 25% de margem, calculado por src/estimativa_custo.py com preços de
+%%  10/12/2026 e câmbio de R$ 5,68 (07/12/2026). Valores estimados.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\listaServicosExternos}{
-    \servicoExterno{Fornecedor 1}{15/03/2027}{1200.00} % Alterar
-    \servicoExterno{Fornecedor 2}{20/04/2027}{450.00} % Alterar, adicionar ou remover
+    \servicoExterno{OpenAI, API (GPT-6.2 Sol e GPT-6 Luna)}{03/2027}{160.35}
+    \servicoExterno{Anthropic, API (Claude Sonnet 5.5 e Haiku 5.5)}{03/2027}{160.35}
+    \servicoExterno{Google, API Gemini (3.1 Pro e 3.5 Flash)}{03/2027}{471.61}
 }
