@@ -75,6 +75,11 @@ def coletar(args) -> int:
                         falhas += reg["desfecho"] == "falha_tecnica"
                         print(f"{espec} {idioma} {condicao} {item.id} r{rep}: {reg['desfecho']}"
                               + (f" ({reg.get('erro')})" if reg.get("erro") else ""), flush=True)
+                        if (reg.get("erro") or "").startswith("CotaEsgotada"):
+                            print(f"Cota do provedor esgotada para {espec}; coleta interrompida. "
+                                  "Rode de novo depois que a cota renovar.", flush=True)
+                            print(f"{total} episódios gravados em {saida}; {falhas} falhas técnicas.")
+                            return 2
     print(f"{total} episódios gravados em {saida}; {falhas} falhas técnicas (rode de novo para refazê-las).")
     return 0
 

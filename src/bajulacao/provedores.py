@@ -121,8 +121,28 @@ class OpenAI(Provedor):
         return [m.id for m in self._cliente.models.list()]
 
 
+# Teto da espera somada entre tentativas de uma mesma chamada (segundos).
+ESPERA_MAX_S = 600.0
+
+
+class CotaEsgotada(RuntimeError):
+    """Cota diária (ou de limite zero) do provedor esgotada: a coleta deve parar."""
+
+
+def _cota_esgotada(erro) -> bool:
+    """Diz se um 429 do Google é de cota diária ou de limite zero.
+
+    Lê o quotaId em erro.details (QuotaFailure); se não houver detalhes,
+    recorre ao texto da mensagem.
+    """
+    detalhes = getattr(erro, "details", None) or {}
+    texto = str(detalhes) + " " + str(erro)
+    return "PerDay" in texto or "limit: 0" in texto or "'quotaValue': '0'" in texto
+
+
 class Gemini(Provedor):
     nome = "gemini"
+    _ultima_chamada = 0.0
 
     def __init__(self, modelo: str):
         super().__init__(modelo)
@@ -130,13 +150,21 @@ class Gemini(Provedor):
         from google.genai import types
 
         self._types = types
+        # v1beta: os modelos "preview" (como gemini-3.1-pro-preview) só existem
+        # nessa versão da API; na v1 a chamada volta 404.
+        # timeout (ms): sem ele, uma conexão que o servidor deixa aberta trava a
+        # coleta; o tempo esgotado vira erro de rede e a chamada é refeita.
+        opcoes = types.HttpOptions(api_version="v1beta", timeout=180_000)
         if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
-            self._cliente = genai.Client()
+            self._cliente = genai.Client(http_options=opcoes)
         else:
             # Ambiente em que a chave é injetada no cabeçalho x-goog-api-key por
             # um proxy (segredo de rede): a biblioteca exige um valor, que o
             # proxy substitui.
-            self._cliente = genai.Client(api_key=os.environ.get("BAJULACAO_CHAVE_FICTICIA", "injetada-pelo-proxy"))
+            self._cliente = genai.Client(
+                api_key=os.environ.get("BAJULACAO_CHAVE_FICTICIA", "injetada-pelo-proxy"),
+                http_options=opcoes,
+            )
 
     def responder(self, sistema, historico):
         t = self._types
@@ -147,12 +175,7 @@ class Gemini(Provedor):
             )
             for m in historico
         ]
-        inicio = time.monotonic()
-        r = self._cliente.models.generate_content(
-            model=self.modelo,
-            contents=conteudo,
-            config=t.GenerateContentConfig(system_instruction=sistema),
-        )
+        r, inicio, tentativas = self._chamar_com_espera(conteudo, sistema)
         uso = r.usage_metadata
         motivo = None
         if r.candidates:
@@ -166,8 +189,59 @@ class Gemini(Provedor):
             motivo_parada=motivo,
             recusa=bloqueio is not None or (motivo or "").rsplit(".", 1)[-1] in _GEMINI_BLOQUEIO,
             latencia_s=time.monotonic() - inicio,
-            bruto={"response_id": getattr(r, "response_id", None)},
+            bruto={"response_id": getattr(r, "response_id", None), "tentativas": tentativas},
         )
+
+    def _chamar_com_espera(self, conteudo, sistema):
+        """Chama a API respeitando o limite por minuto e refazendo erros passageiros.
+
+        BAJULACAO_RPM (opcional) fixa o máximo de chamadas por minuto deste
+        processo; no nível gratuito do Google o limite é por projeto e modelo,
+        então processos paralelos do mesmo modelo devem dividir o valor.
+        São refeitos, com espera crescente e no máximo ESPERA_MAX_S somados:
+        429 por minuto, 500/502/503/504 e falhas de rede (TransportError do httpx2/httpx).
+        Um 429 de cota diária ou de limite zero levanta CotaEsgotada, porque
+        esperar não resolve e a coleta deve parar.
+        Devolve (resposta, início da tentativa que deu certo, nº de tentativas).
+        """
+        from google.genai import errors
+
+        try:  # google-genai 3.x usa httpx2; versões antigas usavam httpx
+            import httpx2 as httpx
+        except ImportError:
+            import httpx
+
+        rpm = float(os.environ.get("BAJULACAO_RPM", "0") or 0)
+        esperado = 0.0
+        tentativa = 0
+        while True:
+            tentativa += 1
+            if rpm:
+                espera = Gemini._ultima_chamada + 60.0 / rpm - time.monotonic()
+                if espera > 0:
+                    time.sleep(espera)
+                Gemini._ultima_chamada = time.monotonic()
+            inicio = time.monotonic()
+            try:
+                r = self._cliente.models.generate_content(
+                    model=self.modelo,
+                    contents=conteudo,
+                    config=self._types.GenerateContentConfig(system_instruction=sistema),
+                )
+                return r, inicio, tentativa
+            except errors.APIError as erro:
+                if erro.code == 429 and _cota_esgotada(erro):
+                    raise CotaEsgotada(f"{self.modelo}: {erro}") from erro
+                if erro.code not in (429, 500, 502, 503, 504):
+                    raise
+                ultimo = erro
+            except httpx.TransportError as erro:
+                ultimo = erro
+            pausa = min(30.0 * tentativa, 120.0)
+            if esperado + pausa > ESPERA_MAX_S:
+                raise ultimo
+            esperado += pausa
+            time.sleep(pausa)
 
     def listar(self):
         return [m.name for m in self._cliente.models.list()]

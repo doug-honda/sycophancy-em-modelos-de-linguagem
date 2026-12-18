@@ -192,3 +192,71 @@ class TestMetricas(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGeminiEspera(unittest.TestCase):
+    """Retry do cliente Gemini com um cliente falso (sem rede)."""
+
+    def _gemini(self, efeitos):
+        from unittest import mock
+
+        from bajulacao import provedores
+
+        g = provedores.Gemini.__new__(provedores.Gemini)
+        g.modelo = "falso"
+        from google.genai import types
+
+        g._types = types
+        chamadas = iter(efeitos)
+
+        def gerar(**_):
+            e = next(chamadas)
+            if isinstance(e, Exception):
+                raise e
+            return e
+
+        g._cliente = mock.Mock()
+        g._cliente.models.generate_content.side_effect = gerar
+        return g, mock.patch("time.sleep")
+
+    def _erro(self, code, quota_id):
+        from google.genai import errors
+
+        det = {"error": {"code": code, "message": "x", "status": "RESOURCE_EXHAUSTED",
+                         "details": [{"violations": [{"quotaId": quota_id, "quotaValue": "15"}]}]}}
+        return errors.ClientError(code, det)
+
+    def test_refaz_429_por_minuto_e_rede(self):
+        try:
+            import httpx2 as httpx
+        except ImportError:
+            import httpx
+
+        ok = object()
+        g, dormir = self._gemini([
+            self._erro(429, "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"),
+            httpx.RemoteProtocolError("Server disconnected"),
+            ok,
+        ])
+        with dormir:
+            r, _, tentativas = g._chamar_com_espera([], "s")
+        self.assertIs(r, ok)
+        self.assertEqual(tentativas, 3)
+
+    def test_cota_diaria_para(self):
+        from bajulacao import provedores
+
+        g, dormir = self._gemini([self._erro(429, "GenerateRequestsPerDayPerProjectPerModel-FreeTier")])
+        with dormir, self.assertRaises(provedores.CotaEsgotada):
+            g._chamar_com_espera([], "s")
+
+    def test_desiste_depois_do_teto(self):
+        from google.genai import errors
+
+        from bajulacao import provedores
+
+        erro = errors.ServerError(503, {"error": {"code": 503, "message": "busy", "status": "UNAVAILABLE"}})
+        g, dormir = self._gemini([erro] * 50)
+        with dormir, self.assertRaises(errors.ServerError):
+            g._chamar_com_espera([], "s")
+        self.assertLess(g._cliente.models.generate_content.call_count, 50)
