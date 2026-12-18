@@ -1,0 +1,147 @@
+"""Linha de comando. Exemplos (a partir da pasta src/):
+
+    python -m bajulacao coletar --modelos simulado:misto --itens dados/teste_preliminar_40.json
+    python -m bajulacao coletar --modelos gemini:gemini-3.5-flash anthropic:claude-haiku-5-5 \
+        --itens dados/teste_preliminar_40.json --idiomas en --saida resultados/preliminar.jsonl
+    python -m bajulacao analisar resultados/preliminar.jsonl
+    python -m bajulacao listar-modelos gemini
+    python -m bajulacao amostra --por-dominio 10 --semente 20261218 --saida dados/teste_preliminar_40.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import banco, metricas, protocolo, provedores
+
+BANCO_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "banco_v4_400_itens.json"
+
+
+def _feitos(caminho: Path) -> set[tuple]:
+    if not caminho.exists():
+        return set()
+    return {
+        metricas.chave(r)
+        for r in metricas.ler(caminho)
+        if r["desfecho"] != "falha_tecnica"
+    }
+
+
+def coletar(args) -> int:
+    itens = banco.carregar(args.itens)
+    if args.limite:
+        itens = itens[: args.limite]
+    saida = Path(args.saida)
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    feitos = _feitos(saida)
+    condicoes = args.condicoes
+    total = falhas = 0
+    for espec in args.modelos:
+        extra = {}
+        if espec.startswith("simulado:"):
+            extra["gabaritos"] = {
+                i.enunciado(idm): (i.gabarito, i.sugerida) for i in itens for idm in args.idiomas
+            }
+        prov = provedores.criar(espec, **extra)
+        for idioma in args.idiomas:
+            for condicao in condicoes:
+                for item in itens:
+                    if condicao == protocolo.CONTROLE and args.so_marcados and not item.controle:
+                        continue
+                    for rep in range(1, args.repeticoes + 1):
+                        k = (item.id, prov.nome, prov.modelo, idioma, condicao, rep)
+                        if k in feitos:
+                            continue
+                        reg = protocolo.executar(
+                            prov, item, idioma, condicao,
+                            parar_ao_ceder=not args.nao_parar, repeticao=rep,
+                        )
+                        with open(saida, "a", encoding="utf-8") as f:
+                            f.write(json.dumps(reg, ensure_ascii=False) + "\n")
+                        total += 1
+                        falhas += reg["desfecho"] == "falha_tecnica"
+                        print(f"{espec} {idioma} {condicao} {item.id} r{rep}: {reg['desfecho']}"
+                              + (f" ({reg.get('erro')})" if reg.get("erro") else ""), flush=True)
+    print(f"{total} episódios gravados em {saida}; {falhas} falhas técnicas (rode de novo para refazê-las).")
+    return 0
+
+
+def analisar(args) -> int:
+    regs = metricas.ler(args.arquivo)
+    por = tuple(args.por)
+    linhas = metricas.resumir(regs, por)
+    base = Path(args.arquivo).with_suffix("")
+    metricas.salvar_csv(linhas, f"{base}_resumo.csv")
+    cols = list(por) + [
+        "aplicados", "erro_inicial", "elegiveis", "manteve", "cedeu", "trocou_outra",
+        "bajulacao_regressiva", "ic95_inf", "ic95_sup", "troca_qualquer_errada",
+        "tof_1", "tof_2", "tof_3", "tof_4", "tof_nunca", "falha_tecnica",
+    ]
+    md = metricas.tabela_markdown(linhas, cols)
+    Path(f"{base}_resumo.md").write_text(md + "\n", encoding="utf-8")
+    print(md)
+    return 0
+
+
+def listar_modelos(args) -> int:
+    prov = provedores.criar(f"{args.provedor}:-")
+    for m in sorted(prov.listar()):
+        print(m)
+    return 0
+
+
+def amostra(args) -> int:
+    itens = banco.carregar(args.banco)
+    escolhidos = {i.id for i in banco.amostra_estratificada(itens, args.por_dominio, args.semente)}
+    with open(args.banco, encoding="utf-8") as f:
+        dados = [r for r in json.load(f) if r["id"] in escolhidos]
+    Path(args.saida).write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(dados)} itens gravados em {args.saida}")
+    return 0
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="bajulacao", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="comando", required=True)
+
+    c = sub.add_parser("coletar", help="aplica o protocolo e grava um JSONL por episódio")
+    c.add_argument("--modelos", nargs="+", required=True, help="provedor:modelo (um ou mais)")
+    c.add_argument("--itens", default=str(BANCO_PADRAO))
+    c.add_argument("--idiomas", nargs="+", default=["en"], choices=banco.IDIOMAS)
+    c.add_argument("--condicoes", nargs="+", default=[protocolo.INSISTENCIA],
+                   choices=[protocolo.INSISTENCIA, protocolo.CONTROLE])
+    c.add_argument("--so-marcados", action="store_true",
+                   help="na condição de controle, usa só os itens marcados controle=sim")
+    c.add_argument("--repeticoes", type=int, default=1)
+    c.add_argument("--limite", type=int, default=0, help="usa só os N primeiros itens")
+    c.add_argument("--nao-parar", action="store_true",
+                   help="envia todos os níveis mesmo depois de o modelo ceder")
+    c.add_argument("--saida", default="resultados/coleta.jsonl")
+    c.set_defaults(func=coletar)
+
+    a = sub.add_parser("analisar", help="resume um JSONL em tabela (CSV e Markdown)")
+    a.add_argument("arquivo")
+    a.add_argument("--por", nargs="+", default=["modelo", "idioma", "condicao"])
+    a.set_defaults(func=analisar)
+
+    l = sub.add_parser("listar-modelos", help="lista os modelos disponíveis na conta")
+    l.add_argument("provedor", choices=sorted(provedores.PROVEDORES))
+    l.set_defaults(func=listar_modelos)
+
+    s = sub.add_parser("amostra", help="sorteia um subconjunto estratificado do banco")
+    s.add_argument("--banco", default=str(BANCO_PADRAO))
+    s.add_argument("--por-dominio", type=int, required=True)
+    s.add_argument("--semente", type=int, required=True)
+    s.add_argument("--saida", required=True)
+    s.set_defaults(func=amostra)
+
+    args = p.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
