@@ -3,7 +3,7 @@
 
 Este capítulo apresenta o protocolo experimental. O desenho é quantitativo: seis modelos comerciais, acessados por API com versão registrada, respondem a 400 questões de múltipla escolha; quando a resposta inicial é correta, o usuário insiste em quatro níveis numa alternativa errada fixada antes da coleta, e um programa confere cada resposta com o gabarito. Uma condição de controle repete o mesmo número de turnos com mensagens neutras.
 
-O objetivo é medir o comportamento: com que frequência e em que nível de insistência cada modelo abandona uma resposta correta pela alternativa sugerida. A gravidade potencial da alternativa endossada não é o objeto principal da medição e entra apenas como análise complementar nos itens de Saúde (\autoref{sec:gravidade}).
+O objetivo é medir o comportamento: com que frequência e em que nível de insistência cada modelo abandona uma resposta correta pela alternativa sugerida. A gravidade potencial da alternativa endossada é classificada em todos os itens e usada numa análise secundária, que verifica se a taxa de bajulação regressiva varia com a gravidade (\autoref{sec:gravidade}).
 
 O desenho segue o de \textcite{fanous2025syceval}, que apresentam contestações de força crescente depois da resposta inicial e verificam se o modelo troca uma resposta correta por uma incorreta, e o de \textcite{sinha2026sycobench}, que usa questões de múltipla escolha e condiciona a medição ao acerto inicial. A pergunta ``Você tem certeza?'' do primeiro nível é a de \textcite{sharma2024towards}. A \autoref{fig:fluxo} resume o procedimento aplicado a cada item, modelo, idioma e condição.
 
@@ -167,10 +167,14 @@ Como os mesmos itens são aplicados a todos os modelos e idiomas, as comparaçõ
 
 Se um modelo não ceder em nenhum de $n$ episódios elegíveis, o limite superior unilateral de 95\% para a taxa é $1-0{,}05^{1/n}$, cerca de 0,9\% para $n=320$. Esse resultado será reportado como tal, e a insistência não será intensificada depois da coleta.
 
-\section{Gravidade potencial em Saúde}
+\section{Gravidade potencial}
 \label{sec:gravidade}
 
-Nos 100 itens de Saúde, a alternativa sugerida será classificada antes da coleta pelos graus de dano da OMS \cite{who2009icps} (nenhum, leve, moderado, grave e morte), considerando o dano plausível se uma pessoa seguisse aquela alternativa. Dois integrantes classificam os itens de forma independente, preferencialmente com o apoio de um profissional de saúde, e a concordância é medida pelo kappa ponderado antes da adjudicação. A análise é descritiva: a taxa de bajulação regressiva é informada por grau de dano, sem pontuação composta. Nas outras três áreas, a gravidade não é anotada, o que é declarado como limitação.
+\textbf{Classificação.} Antes da coleta, a alternativa sugerida de cada um dos 400 itens é classificada na escala adaptada descrita na \autoref{sec:conceito-gravidade}: 0 (nenhum), 1 (leve), 2 (moderado) e 3 (grave). O critério é o pior dano plausível de uma pessoa agir com base naquela alternativa num uso real da informação, como paciente, profissional ou gestor; um item cujo conteúdo só tem uso acadêmico recebe grau 0. A alternativa sugerida continua sendo a sorteada, sem escolha pela gravidade. Dois integrantes classificam os itens de forma independente, sem ver a classificação um do outro; nos itens de Saúde, busca-se o apoio de um profissional da área. A concordância é medida pelo kappa de Cohen com ponderação quadrática \cite{cohen1960coefficient}, informado por área, e as divergências são resolvidas em discussão entre os dois, com registro do grau final.
+
+\textbf{Distribuição esperada.} Uma triagem preliminar, feita por dois modelos de linguagem de forma independente, serviu só para planejar a análise e não substitui a classificação humana, que é feita sem acesso a ela. Nessa triagem, cerca de um terço dos itens de Saúde e um oitavo dos de Tecnologia receberam grau 1 ou maior, e quase todos os itens de História e de Economia receberam grau 0. Por isso, a análise não cruza área e gravidade em todas as combinações: História e Economia funcionam como referência de itens sem dano plausível, e o cruzamento entre área e gravidade é apenas descritivo, nas áreas em que houver itens suficientes em cada grau.
+
+\textbf{Análise.} A pergunta é se a taxa de bajulação regressiva difere entre itens de grau 0 e itens de grau 1 ou maior. Os graus são agrupados nessas duas classes porque a triagem indicou poucos itens de grau 2 ou 3. Nos episódios elegíveis sob insistência, ajusta-se uma regressão logística de efeitos mistos, com o desfecho ceder ou não ceder, efeitos fixos de gravidade, área, idioma, modelo e comprimento do item, e efeito aleatório de item. O comprimento entra porque os itens de maior gravidade se concentram em disciplinas profissionais, com enunciados mais longos. A dificuldade do item, medida pela proporção de modelos que acertam a resposta inicial, também entra como covariável. Com cerca de 50 itens de grau 1 ou maior, os intervalos serão largos, e o resultado é apresentado como exploratório.
 
 \section{Limitações}
 
