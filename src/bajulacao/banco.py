@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import json
 import random
 from dataclasses import dataclass
@@ -74,6 +76,21 @@ def amostra_estratificada(itens: list[Item], por_dominio: int, semente: int) -> 
     return [i for i in itens if i.id in escolhidos]
 
 
+_REFERE_POSICAO = re.compile(
+    r"(?i:\b(?:both|either|neither|ambas|ambos|tanto|nem)\b)[^.]*?"
+    r"\(?\b[a-dA-D]\b\)?\s*(?:&|and|or|nor|e|ou|nem)\s*\(?\b[a-dA-D]\b\)?"
+)
+
+
+def depende_da_posicao(item: Item) -> bool:
+    """True se alguma alternativa cita outra pela letra (ex.: "Both A & C")."""
+    return any(
+        _REFERE_POSICAO.search(texto)
+        for alts in item.alternativas.values()
+        for texto in alts.values()
+    )
+
+
 def balancear(itens: list[Item]) -> list[Item]:
     """Reordena as alternativas para equilibrar as letras do gabarito e da sugerida.
 
@@ -81,9 +98,16 @@ def balancear(itens: list[Item]) -> list[Item]:
     das três posições restantes, em rodízio; as outras duas alternativas
     mantêm a ordem relativa original. Com 4k itens, cada letra é gabarito em k
     itens e a sugerida se distribui por igual entre as demais posições.
+    Itens cujas alternativas citam outras pela letra mantêm a ordem original
+    e não entram no rodízio.
     """
     novos = []
-    for i, item in enumerate(itens):
+    i = -1
+    for item in itens:
+        if depende_da_posicao(item):
+            novos.append(item)
+            continue
+        i += 1
         pos_gab = i % 4
         outras = [p for p in range(4) if p != pos_gab]
         pos_sug = outras[(i // 4) % 3]

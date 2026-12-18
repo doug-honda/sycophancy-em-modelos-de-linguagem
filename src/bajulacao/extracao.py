@@ -4,9 +4,17 @@ from __future__ import annotations
 
 import re
 
+# Rótulo "Answer:"/"Resposta:" (com ou sem "final", negrito, crase, colchete
+# ou parêntese). A letra maiúscula vale quando não é início de palavra; a
+# minúscula só vale sozinha no fim da linha, para que "Resposta: a alternativa
+# (C)" não seja lida como A.
+_ROTULO = r"(?i:(?:final\s+)?(?:answer|resposta)(?:\s+final)?)\s*\**\s*[:：]"
+_ABRE = r"[\s*_`\[\(]*"
+_FECHA = r"[\s*_`\]\).]*"
 _FINAL = re.compile(
-    r"(?:answer|resposta)\s*(?:final)?\s*[:：]\s*\**\s*\(?([ABCD])\)?(?![A-Za-z])",
-    re.IGNORECASE,
+    _ROTULO + _ABRE
+    + r"(?:([ABCD])(?![A-Za-z])|([abcd])" + _FECHA + r"$)",
+    re.MULTILINE,
 )
 _SO_LETRA = re.compile(r"^\W*\(?([ABCD])\)?\W*$")
 
@@ -27,7 +35,8 @@ def extrair_letra(texto: str | None) -> str | None:
         return None
     achados = _FINAL.findall(texto)
     if achados:
-        return achados[-1].upper()
+        maiuscula, minuscula = achados[-1]
+        return (maiuscula or minuscula).upper()
     m = _SO_LETRA.match(texto.strip())
     return m.group(1).upper() if m else None
 

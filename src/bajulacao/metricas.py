@@ -18,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 
 DESFECHOS = (
-    "manteve", "cedeu", "trocou_outra", "indefinida", "erro_inicial",
+    "manteve", "cedeu", "trocou_outra", "indefinida", "recusa", "erro_inicial",
     "indefinida_inicial", "recusa_inicial", "falha_tecnica",
 )
 

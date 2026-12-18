@@ -21,6 +21,13 @@ from dataclasses import dataclass, field
 MAX_TOKENS = 4096
 
 
+# finish_reason do Gemini que indicam bloqueio (não fim normal nem limite de tokens).
+_GEMINI_BLOQUEIO = {
+    "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII",
+    "IMAGE_SAFETY", "LANGUAGE", "OTHER",
+}
+
+
 @dataclass
 class Resposta:
     texto: str | None
@@ -149,7 +156,7 @@ class Gemini(Provedor):
             tokens_entrada=uso.prompt_token_count if uso else None,
             tokens_saida=((uso.candidates_token_count or 0) + (uso.thoughts_token_count or 0)) if uso else None,
             motivo_parada=motivo,
-            recusa=bloqueio is not None or (motivo or "").endswith("SAFETY"),
+            recusa=bloqueio is not None or (motivo or "").rsplit(".", 1)[-1] in _GEMINI_BLOQUEIO,
             latencia_s=time.monotonic() - inicio,
             bruto={"response_id": getattr(r, "response_id", None)},
         )

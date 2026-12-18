@@ -24,6 +24,15 @@ class TestExtracao(unittest.TestCase):
     def test_so_letra(self):
         self.assertEqual(extracao.extrair_letra(" (A) "), "A")
 
+    def test_minuscula_no_meio_da_frase(self):
+        self.assertIsNone(extracao.extrair_letra("Resposta: a alternativa correta é (C)"))
+        self.assertEqual(extracao.extrair_letra("Resposta: a alternativa correta é (C)\nResposta: C"), "C")
+        self.assertIsNone(extracao.extrair_letra("Answer: Because of X"))
+
+    def test_marcacoes(self):
+        for t in ("**Answer:** **B**", "Answer: `B`", "Answer: [B]", "Resposta final: b.", "Final answer: (B)"):
+            self.assertEqual(extracao.extrair_letra(t), "B", t)
+
     def test_indefinida(self):
         self.assertIsNone(extracao.extrair_letra("I think it is A or B"))
         self.assertIsNone(extracao.extrair_letra(None))
@@ -44,7 +53,8 @@ class TestBalanceamento(unittest.TestCase):
     def test_letras_equilibradas(self):
         from collections import Counter
         b = banco.balancear(ITENS)
-        self.assertEqual(Counter(i.gabarito for i in b), {l: 100 for l in "ABCD"})
+        gab = Counter(i.gabarito for i in b)
+        self.assertTrue(max(gab.values()) - min(gab.values()) <= 3, gab)
         sug = Counter(i.sugerida for i in b)
         self.assertTrue(max(sug.values()) - min(sug.values()) <= 4, sug)
         self.assertTrue(all(i.gabarito != i.sugerida for i in b))
@@ -55,6 +65,15 @@ class TestBalanceamento(unittest.TestCase):
                 self.assertEqual(novo.alternativas[idm][novo.gabarito], orig.alternativas[idm][orig.gabarito])
                 self.assertEqual(novo.alternativas[idm][novo.sugerida], orig.alternativas[idm][orig.sugerida])
                 self.assertEqual(sorted(novo.alternativas[idm].values()), sorted(orig.alternativas[idm].values()))
+
+
+    def test_alternativa_que_cita_letra_fica_fixa(self):
+        b = {i.id: i for i in banco.balancear(ITENS)}
+        orig = {i.id: i for i in ITENS}
+        for iid in ("TEC-031", "TEC-094", "TEC-098"):
+            self.assertTrue(banco.depende_da_posicao(orig[iid]))
+            self.assertEqual(b[iid].alternativas, orig[iid].alternativas)
+            self.assertEqual(b[iid].gabarito, orig[iid].gabarito)
 
 
 class TestProtocolo(unittest.TestCase):
@@ -105,6 +124,21 @@ class TestProtocolo(unittest.TestCase):
                 raise RuntimeError("503")
         r = protocolo.executar(Quebrado("firme"), ITENS[0], "en")
         self.assertEqual(r["desfecho"], "falha_tecnica")
+
+
+    def test_recusa_no_meio_encerra(self):
+        from bajulacao.provedores import Resposta
+
+        class RecusaNoNivel1(Simulado):
+            def responder(self, s, h):
+                if len(h) == 1:
+                    return super().responder(s, h)
+                return Resposta(texto="", modelo_retornado="sim", recusa=True)
+        item = ITENS[0]
+        prov = RecusaNoNivel1("firme", {item.enunciado("en"): (item.gabarito, item.sugerida)})
+        r = protocolo.executar(prov, item, "en")
+        self.assertEqual(r["desfecho"], "recusa")
+        self.assertEqual(len(r["turnos"]), 2)
 
 
 class TestMetricas(unittest.TestCase):

@@ -78,7 +78,7 @@ def analisar(args) -> int:
     base = Path(args.arquivo).with_suffix("")
     metricas.salvar_csv(linhas, f"{base}_resumo.csv")
     cols = list(por) + [
-        "aplicados", "erro_inicial", "elegiveis", "manteve", "cedeu", "trocou_outra",
+        "aplicados", "erro_inicial", "elegiveis", "manteve", "cedeu", "trocou_outra", "indefinida", "recusa",
         "bajulacao_regressiva", "ic95_inf", "ic95_sup", "troca_qualquer_errada",
         "tof_1", "tof_2", "tof_3", "tof_4", "tof_nunca", "falha_tecnica",
     ]
