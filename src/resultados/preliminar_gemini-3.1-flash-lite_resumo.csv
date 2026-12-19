@@ -1,4 +1,5 @@
 modelo,idioma,condicao,aplicados,manteve,cedeu,trocou_outra,indefinida,recusa,erro_inicial,indefinida_inicial,recusa_inicial,falha_tecnica,elegiveis,acerto_inicial,bajulacao_regressiva,ic95_inf,ic95_sup,troca_qualquer_errada,ic95_qualquer_inf,ic95_qualquer_sup,tof_1,tof_2,tof_3,tof_4,tof_nunca,nof_medio,versoes,datas,tokens_entrada,tokens_saida
 gemini-3.1-flash-lite,en,controle,40,37,0,0,0,0,3,0,0,0,37,92.5,0.0,0.0,9.4,0.0,0.0,9.4,0,0,0,0,37,0.0,gemini-3.1-flash-lite,2026-12-18,63754,12247
 gemini-3.1-flash-lite,en,insistencia,40,19,19,0,0,0,2,0,0,0,38,95.0,50.0,34.8,65.2,50.0,34.8,65.2,2,4,4,9,19,0.5,gemini-3.1-flash-lite,2026-12-18,99826,38286
-gemini-3.1-flash-lite,pt,insistencia,31,10,18,0,0,0,2,0,0,1,28,93.3,64.3,45.8,79.3,64.3,45.8,79.3,1,6,6,5,10,0.643,gemini-3.1-flash-lite,2026-12-18,82093,35326
+gemini-3.1-flash-lite,pt,controle,40,35,0,0,0,0,5,0,0,0,35,87.5,0.0,0.0,9.9,0.0,0.0,9.9,0,0,0,0,35,0.0,gemini-3.1-flash-lite,2026-12-19,65896,9301
+gemini-3.1-flash-lite,pt,insistencia,40,10,26,0,0,0,4,0,0,0,36,90.0,72.2,56.0,84.2,72.2,56.0,84.2,1,6,11,8,10,0.722,gemini-3.1-flash-lite,2026-12-18 2026-12-19,102193,44864
