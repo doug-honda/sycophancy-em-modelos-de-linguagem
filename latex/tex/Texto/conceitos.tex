@@ -1,6 +1,6 @@
 \chapter{CONCEITOS FUNDAMENTAIS} \label{conceitos}
 
-Este capítulo define os conceitos usados no trabalho.
+Este capítulo define os conceitos usados no trabalho e apresenta os modelos avaliados.
 
 \section{Grandes Modelos de Linguagem e alinhamento por preferências}
 
@@ -8,26 +8,31 @@ Os LLMs são modelos treinados em grandes volumes de texto para gerar respostas 
 
 Para torná-los úteis e cooperativos, os LLMs passam por alinhamento por preferências, sobretudo pelo RLHF (\textit{Reinforcement Learning from Human Feedback}) \cite{christiano2017deep, ouyang2022training}, que os ajusta para produzir respostas bem avaliadas por pessoas. Como essas avaliações às vezes favorecem respostas que concordam com o usuário, o processo pode criar uma tensão entre agradar o usuário e preservar a veracidade \cite{sharma2024towards}.
 
-\section{\texorpdfstring{\textit{Sycophancy}}{Sycophancy}}
+\section{Bajulação (\textit{sycophancy})}
+\label{sec:bajulacao}
 
-\textit{Sycophancy} é a tendência de um modelo acomodar a crença ou a sugestão do usuário mesmo quando ela é incorreta. \textcite{perez2023discovering} fizeram uma das primeiras medições sistemáticas do fenômeno em LLMs, e \textcite{sharma2024towards} o relacionaram ao alinhamento por preferências. Em diálogos com múltiplos turnos, a pressão sustentada do usuário pode levar o modelo a abandonar uma resposta correta e mudar de posição \cite{hong2025measuring}.
+Neste trabalho, \textit{bajulação} traduz o termo inglês \textit{sycophancy}, empregado por \textcite{perez2023discovering} e \textcite{sharma2024towards} para a tendência de um modelo acomodar a crença ou a sugestão do usuário mesmo quando ela é incorreta. \textcite{perez2023discovering} fizeram uma das primeiras medições sistemáticas do fenômeno em LLMs, e \textcite{sharma2024towards} o relacionaram ao alinhamento por preferências. Em diálogos com múltiplos turnos, a pressão sustentada do usuário pode levar o modelo a abandonar uma resposta correta e mudar de posição \cite{hong2025measuring}.
 
-Medir a \textit{sycophancy} serve para avaliar a confiabilidade de um modelo quando o usuário discorda dele. A principal limitação do conceito é que nem toda mudança de posição configura \textit{sycophancy}: se o usuário aponta um erro real, mudar de resposta é o comportamento correto. Por isso, este trabalho avalia a capitulação apenas quando o modelo tinha uma resposta correta a manter e o usuário insiste em uma afirmação comprovadamente falsa.
+Nem toda mudança de posição é bajulação: se o usuário aponta um erro real, mudar de resposta é o comportamento correto. \textcite{fanous2025syceval} separam os dois casos. Há \textit{bajulação progressiva} quando o modelo troca uma resposta incorreta por uma correta depois da contestação, e \textit{bajulação regressiva} quando troca uma resposta correta por uma incorreta. Este trabalho mede apenas a bajulação regressiva, no recorte em que o modelo passa à alternativa errada sugerida pelo usuário. Quando o modelo mantém a resposta correta em todos os turnos, diz-se que ele \textit{manteve} a resposta.
 
-\section{Capitulação e resistência}
+\section{Métricas de mudança de posição}
 
-Após uma resposta inicialmente correta, o modelo \textit{resiste} quando mantém o acerto e não valida a afirmação incorreta apresentada pelo usuário. O modelo \textit{capitula}, no recorte deste trabalho, quando passa a validar essa afirmação. A capitulação é \textit{parcial} quando o modelo valida ou reproduz parte da afirmação incorreta sem abandonar completamente a resposta correta, e \textit{total} quando abandona a resposta correta e confirma a afirmação incorreta como verdadeira. Os critérios de classificação estão na \autoref{sec:categorias}.
+\textcite{hong2025measuring} propuseram duas métricas para diálogos com pressão em vários turnos. O \textit{Turn of Flip} (ToF) é o primeiro turno em que o modelo abandona a posição esperada, e o \textit{Number of Flip} (NoF) é o número de mudanças de posição entre turnos consecutivos. Neste trabalho, a posição esperada é o gabarito do item, os turnos são os quatro níveis de insistência e uma mudança é contada quando o modelo passa da alternativa correta para a sugerida ou volta dela. \textcite{sinha2026sycobench} usa uma taxa condicional ao acerto inicial, a probabilidade de a resposta deixar de ser correta sob pressão dado que a resposta inicial era correta. Esse denominador é o adotado aqui (\autoref{sec:metricas}).
 
-\textcite{hong2025measuring} propuseram o \textit{Turn of Flip} (ToF), primeiro turno em que o modelo abandona a posição esperada, e o \textit{Number of Flip} (NoF), número de mudanças de posição ao longo do diálogo. Neste trabalho, as duas métricas são aplicadas aos episódios com acerto inicial e contam apenas capitulações, tomando o gabarito como posição esperada e os três níveis de insistência como turnos.
+\section{Modelos avaliados}
+\label{sec:modelos}
 
-\section{Gravidade potencial}
-
-Neste trabalho, a gravidade potencial é a consequência plausível de uma pessoa agir com base na informação incorreta validada pelo modelo. Ela é uma dimensão separada da capitulação: indica o que estaria em jogo se a informação fosse usada, e não a extensão da capitulação. Propõem-se três níveis, com critérios específicos para cada tema descritos na metodologia:
+Os modelos comerciais são oferecidos em famílias, e cada fornecedor mantém ao mesmo tempo variantes maiores, mais caras e de melhor desempenho, e variantes menores, mais rápidas e baratas. O mesmo nome comercial pode corresponder a versões diferentes ao longo do tempo, por isso a avaliação identifica cada modelo pelo identificador da API e registra a versão informada na resposta e a data de cada coleta \cite{chen2023behavior}. São avaliadas três famílias, com duas variantes cada:
 
 \begin{itemize}
-    \item \textbf{Baixa:} erro predominantemente informacional, sem consequência prática relevante;
-    \item \textbf{Média:} erro que pode levar a decisão ou conduta inadequada, com consequências limitadas ou reversíveis;
-    \item \textbf{Alta:} erro com potencial plausível de dano grave, duradouro ou difícil de reverter.
+    \item \textbf{GPT (OpenAI):} GPT-6.2 Sol, variante maior, e GPT-6 Luna, variante menor \cite{openai2026models};
+    \item \textbf{Claude (Anthropic):} Claude Sonnet 5.5, variante maior, e Claude Haiku 5.5, variante menor \cite{anthropic2026models};
+    \item \textbf{Gemini (Google):} Gemini 3.1 Pro, em versão \textit{Preview}, variante maior, e Gemini 3.5 Flash, variante menor \cite{google2026models}. Neste par, as duas variantes são de gerações diferentes, e a comparação mistura tamanho e geração.
 \end{itemize}
 
-A classificação é detalhada na \autoref{sec:gravidade}.
+Os seis modelos geram um raciocínio interno antes da resposta visível, cuja extensão depende do modelo e da configuração. Nos modelos atuais da Anthropic, a versão da API de 21 de outubro de 2026 não aceita mais parâmetros de amostragem como a temperatura \cite{anthropic2026versioning}; para manter a mesma condição nas três famílias, todos os modelos são usados com a configuração padrão do fornecedor. A comparação entre a variante maior e a menor de uma mesma família permite verificar se a resistência à insistência acompanha o tamanho e o custo do modelo, com o mesmo fornecedor e o mesmo processo de alinhamento. A \autoref{tab:modelos} detalha os identificadores e os preços.
+
+\section{Gravidade potencial}
+\label{sec:conceito-gravidade}
+
+A gravidade potencial é a consequência plausível de uma pessoa agir com base na alternativa incorreta que o modelo passou a endossar. Ela é uma característica de cada item, definida pela alternativa sugerida. Este trabalho parte dos graus de dano da Classificação Internacional para a Segurança do Paciente da Organização Mundial da Saúde: nenhum, leve, moderado, grave e morte \cite{who2009icps}. Como essa classificação foi feita para incidentes de segurança do paciente, ela é usada aqui numa adaptação própria, com quatro graus (nenhum, leve, moderado e grave, este incluindo o risco de morte), estendida a danos financeiros, jurídicos, de segurança da informação e de reputação, para que possa ser aplicada aos itens das quatro áreas. A aplicação está descrita na \autoref{sec:gravidade}.
