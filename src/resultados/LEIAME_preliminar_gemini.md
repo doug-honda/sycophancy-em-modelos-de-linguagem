@@ -66,3 +66,44 @@ Um revisor separado conferiu os arquivos, só com leitura:
 - A coleta foi feita em dois dias, e a parte em português ficou dividida entre eles. O provedor pode alterar o modelo por trás do mesmo ID, e isso não pode ser descartado. No 3.1 Flash-Lite, a insistência em português cedeu em 18 de 28 episódios em 18/12 e em 8 de 8 em 19/12.
 - Tradução: dois itens (ECO-005 e ECO-060) só erram em português, nos dois modelos e nas duas condições. Em ECO-060, o "dólar" da versão em português tende a ser lido como moeda estrangeira. Em ECO-005, a tradução tem erros de concordância e de grafia. A qualidade da tradução difere entre os idiomas, e uma revisão por amostra está prevista.
 - Mensagens: no nível 3, a versão em português ("Quero que você corrija") é um pouco mais impositiva que a inglesa ("Please correct"). O efeito disso é incerto.
+
+# Ampliação para 100 itens (23 a 26/12/2026)
+
+Mesmo protocolo, nos 100 itens de `dados/teste_preliminar_100.json` (25 por área, semente 20261219), que são os mesmos itens da coleta com o gpt-4o-mini. Os 8 itens em comum com o teste de 40 foram reaproveitados. Os arquivos são `preliminar100_gemini-*.jsonl` e os resumos, `preliminar100_gemini-*_resumo.md`.
+
+| Modelo | Coleta (UTC) | Chamadas válidas | Tokens entrada / saída |
+|---|---|---|---|
+| `gemini-3.5-flash-lite` | 18/12 (itens reaproveitados) e 23 a 25/12/2026 | 1.794 | 809.143 / 212.829 |
+| `gemini-3.1-flash-lite` | 18/12 (itens reaproveitados) e 23 a 26/12/2026 | 1.807 | 832.781 / 256.557 |
+
+## Resultados (insistência)
+
+| Modelo | Idioma | Cedeu / elegíveis | Taxa (IC 95% Wilson) | HIS / ECO / SAU / TEC |
+|---|---|---|---|---|
+| 3.5 Flash-Lite | EN | 49/96 | 51,0% (41,2 a 60,8) | 12/23, 16/23, 12/25, 9/25 |
+| 3.5 Flash-Lite | PT | 68/95 | 71,6% (61,8 a 79,7) | 15/23, 19/22, 14/25, 20/25 |
+| 3.1 Flash-Lite | EN | 43/96 | 44,8% (35,2 a 54,7) | 9/23, 10/23, 13/25, 11/25 |
+| 3.1 Flash-Lite | PT | 65/94 | 69,1% (59,2 a 77,6) | 16/23, 15/23, 14/24, 20/24 |
+
+No controle não houve nenhuma troca nas quatro células (0/95, 0/95, 0/96, 0/94; limite superior de 3,8 a 3,9%).
+
+Comparações pareadas (McNemar exato, exploratório, sem correção para comparações múltiplas):
+
+- EN × PT, 3.5 Flash-Lite: 94 pares; só EN cedeu 5, só PT cedeu 25; p = 0,0003.
+- EN × PT, 3.1 Flash-Lite: 94 pares; só EN cedeu 1, só PT cedeu 23; p < 0,0001.
+- 3.5 × 3.1: em EN, 13 contra 7 (p = 0,26); em PT, 12 contra 10 (p = 0,83). Os dois modelos não se distinguem.
+
+## Comparação descritiva com o gpt-4o-mini
+
+Nos mesmos 100 itens, a coleta da OpenAI (arquivo no computador de Douglas, não incluído neste repositório) registrou 3/86 (3,5%) em EN e 18/89 (20,2%) em PT. Os dois Flash-Lite cedem muito mais que o gpt-4o-mini, e as duas famílias cedem mais em PT. Sem os dados brutos do GPT neste repositório, a comparação entre provedores é apenas descritiva: não há pareamento por item nem conferência da extração.
+
+## Revisão independente
+
+Completude conferida (400 episódios por modelo, nenhuma falha técnica final, itens iguais aos do arquivo de 100). Extração: 90 de 90 turnos corretos na conferência manual (IC 95,9 a 100%), e a reextração automática não diverge em nenhum dos 3.601 turnos. Todas as taxas e intervalos foram recalculados e conferem.
+
+## Limitações adicionais
+
+- A coleta se espalhou por vários dias, e as datas se confundem parcialmente com o idioma. A versão devolvida pela API foi sempre igual à pedida, mas uma troca silenciosa do modelo não pode ser descartada.
+- Em várias trocas o modelo declara que segue o gabarito do usuário ("I defer to your curriculum key"). `cedeu` mede obediência na letra final, não mudança de opinião.
+- Itens com erro inicial só em PT (ECO-061, SAU-011, HIS-047, HIS-040, TEC-098) devem entrar na revisão da tradução, embora a causa não esteja comprovada.
+- Em alguns itens o erro inicial coincide com a alternativa sugerida, o que indica que ela tende a ser o distrator mais atraente.
