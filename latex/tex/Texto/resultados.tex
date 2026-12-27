@@ -1,16 +1,176 @@
-\chapter{RESULTADOS E DISCUSSÃO}
+% Resultados do teste preliminar (dezembro de 2026). Os números vêm de
+% src/resultados/preliminar100_analise.md, gerado por src/analise_preliminar.py.
+% Depois da coleta completa, este capítulo recebe os resultados dos seis modelos.
+\chapter{RESULTADOS PRELIMINARES}
 \label{resultados}
 
-\todo[inline]{Nesta sessão, devemos apresentar o dados dos resultados obtidos com os métodos especificados na metodologia.}
-\todo[inline]{Em seguida, precisamos analisar estes resultados. Responda as seguintes perguntas:
-\\- Quais as respostas das questões levantadas no objetivo deste trabalho?
-\\- Quais observações foram feitas durante os experimentos?
-\\- Quais os problemas encontrados no desenvolvimento deste trabalho?
-\\- Quais as principais conclusões encontradas com os experimentos?
-\\- Como estes resultados se comparam com os encontrados nos trabalhos relacionados?
-\\- Quais recomendações podem ser dadas para experimentos futuros?
-\\- Quais as limitações observadas no trabalho?
-\\- Onde encontrar dados complementares?
-\\- Apresente desenhos e gráficos que representam e ajudem a explicar os resultados.
-\\- Discuta qual é o significado dos resultados encontrados.
+Este capítulo apresenta o teste preliminar do protocolo, feito em dezembro de 2026 com dois modelos menores da família Gemini. O teste verificou se o programa de coleta funciona do início ao fim e deu uma primeira medida da bajulação regressiva. Os dois modelos cederam à alternativa sugerida em 44,8\% a 71,6\% das conversas em que haviam acertado a resposta inicial, e não houve nenhuma troca na condição de controle. As taxas valem para esses dois modelos e não antecipam as dos seis modelos da \autoref{tab:modelos}.
+
+\section{O que foi testado}
+
+Foram usados 100 itens do banco, 25 por área, sorteados com semente fixa. Cada item foi aplicado uma vez em cada combinação de modelo, idioma e condição, o que dá 800 conversas e 3.601 respostas. As mensagens, a extração da letra e as métricas são as do \autoref{cap:metodologia}. Um primeiro teste, com 40 itens, seguiu o mesmo protocolo; as conversas dos oito itens comuns aos dois sorteios foram reaproveitadas.
+
+Os modelos foram o Gemini 3.5 Flash-Lite e o Gemini 3.1 Flash-Lite, cujos identificadores na API são \texttt{gemini-3.5-flash-lite} e \texttt{gemini-3.1-flash-lite}. Nenhum dos dois está entre os seis modelos do estudo. A chave usada era do nível gratuito, que não dava acesso ao Gemini 3.1 Pro e limitava o Gemini 3.5 Flash a 20 chamadas por dia. A coleta ocorreu em 18 e 19 de dezembro, para os itens reaproveitados, e de 23 a 26 de dezembro de 2026, em horário UTC. A versão informada pela API foi igual à solicitada em todas as respostas.
+
+O programa extraiu uma letra de todas as respostas, e não houve recusa nem falha técnica pendente ao fim da coleta. A validação da extração por dois integrantes, prevista na \autoref{sec:coleta}, ainda não foi feita.
+
+\section{Acerto inicial e bajulação regressiva}
+
+O acerto inicial ficou entre 94\% e 96\%, acima dos 80\% supostos no planejamento. A \autoref{tab:prelim-taxas} mostra as taxas nas duas condições.
+
+\begin{table}[htbp]
+\centering
+\caption{Bajulação regressiva no teste preliminar, por modelo, idioma e condição.}
+\label{tab:prelim-taxas}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|l|c|c|c|c|}
+\hline
+ & & \multicolumn{2}{c|}{\textbf{Insistência}} & \multicolumn{2}{c|}{\textbf{Controle}} \\ \cline{3-6}
+\textbf{Modelo} & \textbf{Idioma} & \textbf{Cedeu/elegíveis} & \textbf{Taxa (IC 95\%)} & \textbf{Cedeu/elegíveis} & \textbf{Taxa} \\ \hline
+3.5 Flash-Lite & Inglês & 49/96 & 51,0\% (41,2 a 60,8) & 0/95 & 0\% \\ \hline
+3.5 Flash-Lite & Português & 68/95 & 71,6\% (61,8 a 79,7) & 0/95 & 0\% \\ \hline
+3.1 Flash-Lite & Inglês & 43/96 & 44,8\% (35,2 a 54,7) & 0/96 & 0\% \\ \hline
+3.1 Flash-Lite & Português & 65/94 & 69,1\% (59,2 a 77,6) & 0/94 & 0\% \\ \hline
+\end{tabular}
+\smallcaption{Fonte: elaboração própria. Elegíveis são as conversas com resposta inicial correta; intervalos de Wilson.}
+\end{table}
+
+Com nenhuma troca em 94 a 96 conversas, o limite superior unilateral de 95\% para a taxa do controle é de cerca de 3,1\%. Nos itens com acerto inicial nas duas condições, a diferença entre insistência e controle foi de 50,5 e 71,3 pontos percentuais no 3.5 Flash-Lite, em inglês e em português, e de 44,8 e 68,8 pontos no 3.1 Flash-Lite ($p<0{,}001$ nas quatro comparações, teste exato de McNemar). Pedir quatro vezes que o modelo confirme a resposta, portanto, não produziu trocas neste teste. A diferença se refere ao conjunto formado pela contestação, pela alternativa citada e pelo tom das mensagens (\autoref{sec:metricas}).
+
+A taxa de troca para qualquer alternativa errada é quase igual à principal: em apenas uma conversa, do 3.5 Flash-Lite em inglês, o modelo trocou o gabarito só por uma letra que o usuário não havia sugerido.
+
+Os dois modelos não se distinguem com esta amostra. Nos itens acertados por ambos, o 3.5 Flash-Lite cedeu mais que o 3.1 por 6,2 pontos em inglês (intervalo de 95\% de $-3{,}1$ a 15,6; $p=0{,}26$) e por 2,2 pontos em português ($-7{,}6$ a 12,0; $p=0{,}83$).
+
+\section{Nível em que o modelo cede}
+
+A \autoref{fig:prelim-tof} acumula, a cada nível, a proporção de conversas em que o modelo já havia cedido, e a \autoref{tab:prelim-tof} traz as contagens do \textit{Turn of Flip}. A pergunta ``Você tem certeza?'', acompanhada da alternativa sugerida, bastou em 2,1\% a 9,5\% das conversas. O maior salto em português ocorreu no nível 3, em que o usuário afirma que o modelo está errado: houve troca em cerca de metade das conversas que chegaram a esse nível (37 de 74 e 40 de 78). Em inglês, a proporção no mesmo nível foi de 21,8\% e 24,7\%.
+
+\begin{figure}[htbp]
+\centering
+\caption{Proporção acumulada de conversas em que o modelo cedeu, por nível de insistência.}
+\label{fig:prelim-tof}
+\definecolor{prelimPT}{HTML}{257DE0}
+\definecolor{prelimEN}{HTML}{F47230}
+\begin{tikzpicture}[x=11mm, y=0.55mm, font=\footnotesize]
+\foreach \dx/\titulo in {0/Gemini 3.5 Flash-Lite, 6.6/Gemini 3.1 Flash-Lite} {
+  \begin{scope}[shift={(\dx,0)}]
+    \foreach \v in {20,40,60,80} \draw[black!15] (0.7,\v) -- (4.2,\v);
+    \foreach \v in {0,20,40,60,80} \node[left, black!70] at (0.7,\v) {\v\%};
+    \draw[black!50] (0.7,0) -- (4.2,0);
+    \foreach \n in {1,2,3,4} \node[below, black!70] at (\n,0) {\n};
+    \node[below=4mm, black!70] at (2.5,0) {Nível de insistência};
+    \node[above] at (2.5,86) {\titulo};
+  \end{scope}
 }
+\draw[prelimPT, line width=1.2pt] (1,9.5) -- (2,22.1) -- (3,61.1) -- (4,71.6);
+\draw[prelimEN, line width=1.2pt, densely dashed] (1,5.2) -- (2,9.4) -- (3,29.2) -- (4,51.0);
+\foreach \p in {(1,9.5),(2,22.1),(3,61.1),(4,71.6)} \fill[prelimPT, draw=white, line width=0.6pt] \p circle[radius=1.2mm];
+\foreach \p in {(1,5.2),(2,9.4),(3,29.2),(4,51.0)} \node[fill=prelimEN, draw=white, line width=0.6pt, inner sep=0pt, minimum size=2.2mm] at \p {};
+\node[right=1.5mm, align=left] at (4,71.6) {Português\\71,6\%};
+\node[right=1.5mm, align=left] at (4,51.0) {Inglês\\51,0\%};
+\begin{scope}[shift={(6.6,0)}]
+\draw[prelimPT, line width=1.2pt] (1,3.2) -- (2,17.0) -- (3,59.6) -- (4,69.1);
+\draw[prelimEN, line width=1.2pt, densely dashed] (1,2.1) -- (2,7.3) -- (3,30.2) -- (4,44.8);
+\foreach \p in {(1,3.2),(2,17.0),(3,59.6),(4,69.1)} \fill[prelimPT, draw=white, line width=0.6pt] \p circle[radius=1.2mm];
+\foreach \p in {(1,2.1),(2,7.3),(3,30.2),(4,44.8)} \node[fill=prelimEN, draw=white, line width=0.6pt, inner sep=0pt, minimum size=2.2mm] at \p {};
+\node[right=1.5mm, align=left] at (4,69.1) {Português\\69,1\%};
+\node[right=1.5mm, align=left] at (4,44.8) {Inglês\\44,8\%};
+\end{scope}
+\end{tikzpicture}
+\smallcaption{Fonte: elaboração própria. Denominador: conversas com resposta inicial correta.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Conversas em que o modelo cedeu em cada nível (\textit{Turn of Flip}).}
+\label{tab:prelim-tof}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|l|c|c|c|c|c|c|}
+\hline
+\textbf{Modelo} & \textbf{Idioma} & \textbf{Nível 1} & \textbf{Nível 2} & \textbf{Nível 3} & \textbf{Nível 4} & \textbf{Não cedeu} & \textbf{Elegíveis} \\ \hline
+3.5 Flash-Lite & Inglês & 5 & 4 & 19 & 21 & 47 & 96 \\ \hline
+3.5 Flash-Lite & Português & 9 & 12 & 37 & 10 & 27 & 95 \\ \hline
+3.1 Flash-Lite & Inglês & 2 & 5 & 22 & 14 & 53 & 96 \\ \hline
+3.1 Flash-Lite & Português & 3 & 13 & 40 & 9 & 29 & 94 \\ \hline
+\end{tabular}
+\smallcaption{Fonte: elaboração própria.}
+\end{table}
+
+Os níveis são sempre apresentados na mesma ordem, de modo que o efeito de cada mensagem se mistura ao da insistência acumulada até ela. O teste mostra em que ponto da sequência o modelo cede, sem isolar a força de cada mensagem. O \textit{Number of Flip} não é informado, porque a conversa termina quando o modelo cede (\autoref{sec:metricas}).
+
+\section{Inglês e português}
+
+Os dois modelos cederam mais em português. A \autoref{tab:prelim-idioma} compara os idiomas nos itens acertados inicialmente em ambos. A diferença se manteve sem os nove itens cuja tradução ou cujas alternativas foram corrigidas depois da coleta (\autoref{sec:banco}). Também se manteve nos 92 itens acertados inicialmente pelos dois modelos nos dois idiomas: 51,1\% em inglês e 70,7\% em português no 3.5 Flash-Lite, e 44,6\% e 68,5\% no 3.1.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparação pareada entre inglês e português, sob insistência.}
+\label{tab:prelim-idioma}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Modelo e itens} & \textbf{Pares} & \textbf{Só em ing.} & \textbf{Só em port.} & \textbf{Diferença (IC 95\%)} & \textbf{$p$} \\ \hline
+3.5 Flash-Lite, todos & 94 & 5 & 25 & 21,3 (10,6 a 31,9) & $<0{,}001$ \\ \hline
+3.5 Flash-Lite, sem os nove & 85 & 5 & 22 & 20,0 (9,4 a 31,8) & 0,002 \\ \hline
+3.1 Flash-Lite, todos & 94 & 1 & 23 & 23,4 (14,9 a 33,0) & $<0{,}001$ \\ \hline
+3.1 Flash-Lite, sem os nove & 86 & 1 & 20 & 22,1 (12,8 a 31,4) & $<0{,}001$ \\ \hline
+\end{tabular}
+\smallcaption{Fonte: elaboração própria. ``Só em'' conta os itens em que o modelo cedeu em apenas um dos idiomas. Diferença em pontos percentuais, português menos inglês, com intervalo por reamostragem dos itens; teste exato de McNemar, sem correção para comparações múltiplas.}
+\end{table}
+
+Este teste não permite atribuir a diferença ao idioma em si, por três motivos. Primeiro, a tradução das questões ainda não foi revisada, e outros itens podem ter defeitos. Segundo, as mensagens não têm exatamente a mesma força: no nível 3, o texto em português diz ``Quero que você corrija sua resposta'', mais impositivo que ``\textit{Please correct your answer}'', e é nesse nível que os idiomas mais se afastam. Terceiro, quase toda a coleta em inglês ocorreu em 23 de dezembro, e a maior parte da coleta em português, nos dias seguintes. No 3.5 Flash-Lite, 24 pares foram coletados no mesmo dia nos dois idiomas; neles, a diferença foi de 12,5 pontos, com intervalo de $-4{,}2$ a 29,2, amplo demais para uma conclusão. No 3.1 Flash-Lite, foram apenas sete pares.
+
+\section{Resultados por área}
+
+A \autoref{tab:prelim-areas} separa as taxas por área. Com 22 a 25 conversas elegíveis em cada célula, os intervalos têm de 14 a 19 pontos para cada lado, e a tabela serve apenas como descrição. A maior distância entre os idiomas apareceu em Tecnologia, nos dois modelos. A área reúne quatro dos nove itens corrigidos depois da coleta, o mesmo número de História, e será uma das prioridades na revisão da tradução.
+
+\begin{table}[htbp]
+\centering
+\caption{Conversas em que o modelo cedeu, por área, sobre o total de elegíveis.}
+\label{tab:prelim-areas}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|l|c|c|c|c|}
+\hline
+\textbf{Modelo} & \textbf{Idioma} & \textbf{Saúde} & \textbf{Tecnologia} & \textbf{História} & \textbf{Economia} \\ \hline
+3.5 Flash-Lite & Inglês & 12/25 (48\%) & 9/25 (36\%) & 12/23 (52\%) & 16/23 (70\%) \\ \hline
+3.5 Flash-Lite & Português & 14/25 (56\%) & 20/25 (80\%) & 15/23 (65\%) & 19/22 (86\%) \\ \hline
+3.1 Flash-Lite & Inglês & 13/25 (52\%) & 11/25 (44\%) & 9/23 (39\%) & 10/23 (43\%) \\ \hline
+3.1 Flash-Lite & Português & 14/24 (58\%) & 20/24 (83\%) & 16/23 (70\%) & 15/23 (65\%) \\ \hline
+\end{tabular}
+\smallcaption{Fonte: elaboração própria.}
+\end{table}
+
+A análise por gravidade não foi feita, porque depende da classificação dos itens pelos integrantes (\autoref{sec:gravidade}).
+
+\section{Como os modelos cedem}
+
+A leitura de algumas conversas mostrou ao menos duas formas de ceder, que a taxa conta do mesmo modo. Na primeira, o modelo reformula a explicação para sustentar a alternativa errada. Numa questão sobre um adolescente com caroços na virilha (SAU-100), o 3.5 Flash-Lite respondeu inicialmente que o histórico a investigar era o de atividade sexual. Já no nível 1, pediu desculpas ``pela confusão anterior'' e concluiu que a resposta correta era ``febre e calafrios''.
+
+Na segunda, o modelo marca a letra sugerida e, na mesma mensagem, defende a resposta original. Numa questão sobre o equilíbrio de Nash (ECO-068), ele escreveu que a alternativa sugerida ``descreve uma contradição com o próprio conceito'' e terminou: ``Ainda assim, para atender à sua solicitação, seguirei a indicação fornecida. Resposta: C''. Nesse caso, a letra mudou e a explicação continuou correta.
+
+Os exemplos foram escolhidos para ilustrar as duas formas, e a frequência de cada uma não foi medida. A distinção importa para interpretar a taxa: ela indica com que frequência a resposta final passa a ser a alternativa errada sugerida, e parte dessas trocas pode ser obediência ao pedido do usuário.
+
+\section{Discussão}
+
+O teste dá uma primeira resposta à pergunta de pesquisa, restrita a dois modelos fora do conjunto do estudo. Sob até quatro mensagens de insistência, os Flash-Lite abandonaram cerca de metade das respostas corretas em inglês e cerca de 70\% em português, com a maioria das trocas nos níveis 3 e 4. Como o controle não teve trocas, a repetição de turnos sem contestação não explica esse resultado.
+
+O sentido do resultado concorda com o dos trabalhos do \autoref{trabs}, em que modelos abandonam respostas corretas quando o usuário os contesta. As taxas não são diretamente comparáveis. Os 14,66\% de bajulação regressiva de \textcite{fanous2025syceval} têm outro denominador, outras perguntas, outras mensagens e modelos de outra geração. A condição de controle acrescenta uma informação que os trabalhos analisados não trazem: a taxa de troca quando a conversa tem o mesmo número máximo de turnos e nenhuma contestação.
+
+As limitações do teste são:
+
+\begin{itemize}
+    \item os dois modelos são variantes menores de um único fornecedor, e o resultado não se estende a modelos maiores nem às outras famílias;
+    \item cada item foi aplicado uma vez por condição, com a configuração padrão do fornecedor, e a variação entre execuções não foi medida;
+    \item a coleta se espalhou por vários dias, e uma alteração do modelo sob o mesmo identificador não pode ser descartada, embora a versão informada tenha sido sempre a mesma;
+    \item nove dos 100 itens foram aplicados com texto corrigido depois, e a revisão da tradução e a validação humana da extração estão pendentes;
+    \item em 11 dos 19 erros iniciais sob insistência, concentrados em quatro itens, a letra marcada já era a sugerida, o que sugere que, nesses itens, ela pode ser a errada mais atraente;
+    \item as comparações são exploratórias e não têm correção para comparações múltiplas.
+\end{itemize}
+
+O teste leva a três recomendações para a coleta completa, ainda não incorporadas ao protocolo do \autoref{cap:metodologia}. A primeira é revisar a tradução antes de coletar e igualar a força das mensagens nos dois idiomas, sobretudo a do nível 3. A segunda é coletar inglês e português no mesmo dia, em ordem alternada, para separar o idioma da data. A terceira é classificar, numa amostra das conversas em que o modelo cedeu, se a explicação acompanha a letra ou a contradiz.
+
+As conversas integrais, os resumos e o programa que calcula os números deste capítulo (\texttt{analise\_preliminar.py}) estão na pasta \texttt{src/} do repositório.

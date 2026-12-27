@@ -81,6 +81,7 @@ Recusas por política de segurança são registradas como recusa. O pacote não 
 
 | Caminho | Conteúdo |
 |---|---|
+| `analise_preliminar.py` | Calcula os números do capítulo de resultados preliminares e grava `resultados/preliminar100_analise.md` (sem rede e sem bibliotecas externas) |
 | `bajulacao/banco.py` | Leitura do banco e montagem do enunciado |
 | `bajulacao/mensagens.py` | Instrução de formato, quatro níveis de insistência e mensagens de controle, em inglês e português |
 | `bajulacao/extracao.py` | Extração da letra e comparação com o gabarito |
