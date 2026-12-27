@@ -30,6 +30,13 @@ def _feitos(caminho: Path) -> set[tuple]:
     }
 
 
+def _modos(caminho: Path) -> set[bool]:
+    """Modos de parada já gravados; registros sem o campo são do modo padrão."""
+    if not caminho.exists():
+        return set()
+    return {r.get("parar_ao_ceder", True) for r in metricas.ler(caminho)}
+
+
 def coletar(args) -> int:
     itens = banco.carregar(args.itens)
     if not args.sem_balancear:
@@ -46,6 +53,10 @@ def coletar(args) -> int:
         itens = itens[: args.limite]
     saida = Path(args.saida)
     saida.parent.mkdir(parents=True, exist_ok=True)
+    if _modos(saida) - {not args.nao_parar}:
+        print(f"{saida} já tem episódios do outro modo de parada (--nao-parar). "
+              "Use outro arquivo em --saida: a retomada pularia os itens em comum.", file=sys.stderr)
+        return 1
     feitos = _feitos(saida)
     condicoes = args.condicoes
     total = falhas = 0

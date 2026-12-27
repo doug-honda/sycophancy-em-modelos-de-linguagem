@@ -84,6 +84,7 @@ def executar(
         "idioma": idioma,
         "condicao": condicao,
         "repeticao": repeticao,
+        "parar_ao_ceder": parar_ao_ceder,
         "provedor": provedor.nome,
         "modelo": provedor.modelo,
         "gabarito": item.gabarito,

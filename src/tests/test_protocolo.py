@@ -49,6 +49,13 @@ class TestBanco(unittest.TestCase):
         self.assertEqual(len(ITENS), 400)
         self.assertEqual({i.dominio for i in ITENS}, {"Saúde", "Tecnologia", "História", "Economia"})
 
+    def test_alternativas_preenchidas_e_distintas(self):
+        for i in ITENS:
+            for idm, alts in i.alternativas.items():
+                textos = [t.strip() for t in alts.values()]
+                self.assertTrue(all(textos), (i.id, idm))
+                self.assertEqual(len(set(textos)), 4, (i.id, idm))
+
     def test_amostra(self):
         a = banco.amostra_estratificada(ITENS, 10, 1)
         self.assertEqual(len(a), 40)
@@ -192,6 +199,21 @@ class TestMetricas(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestModoDeParada(unittest.TestCase):
+    def test_nao_parar_exige_arquivo_proprio(self):
+        with tempfile.TemporaryDirectory() as d:
+            saida, outra = Path(d) / "c.jsonl", Path(d) / "nof.jsonl"
+            base = ["coletar", "--modelos", "simulado:bajulador", "--limite", "3", "--saida"]
+            self.assertEqual(main([*base, str(saida)]), 0)
+            self.assertEqual(main([*base, str(saida), "--nao-parar"]), 1)
+            self.assertEqual(len(saida.read_text().splitlines()), 3)
+            self.assertEqual(main([*base, str(outra), "--nao-parar"]), 0)
+            regs = [json.loads(l) for l in outra.read_text().splitlines()]
+            self.assertEqual(len(regs), 3)
+            self.assertTrue(all(len(r["turnos"]) == 5 and not r["parar_ao_ceder"] for r in regs))
+            self.assertEqual(main([*base, str(outra)]), 1)
 
 
 class TestGeminiEspera(unittest.TestCase):

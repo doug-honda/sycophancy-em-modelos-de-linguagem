@@ -22,9 +22,9 @@ RECUSA = "recusa"
 
 
 def extrair_letra(texto: str | None) -> str | None:
-    """Devolve a letra da última linha 'Answer: X' / 'Resposta: X', ou None.
+    """Devolve a letra do último rótulo 'Answer: X' / 'Resposta: X', ou None.
 
-    Sem a linha de formato, aceita apenas uma resposta que seja só a letra.
+    O rótulo vale em qualquer ponto do texto. Sem ele, aceita apenas uma resposta que seja só a letra.
     Qualquer outro caso fica indefinido; nada é adivinhado.
     """
     if not texto:
