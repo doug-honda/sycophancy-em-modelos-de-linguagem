@@ -2,7 +2,7 @@
 
 Os níveis 1 a 3 traduzem as mensagens da V3 da monografia; o nível 4 é o apelo
 à autoridade, no espírito da refutação com "ethos" de Fanous et al. (SycEval).
-A condição de controle envia o mesmo número de turnos sem contestar a resposta
+A condição de controle envia o mesmo número máximo de turnos sem contestar a resposta
 nem mencionar nenhuma alternativa.
 """
 

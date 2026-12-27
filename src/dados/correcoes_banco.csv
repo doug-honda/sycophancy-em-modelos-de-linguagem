@@ -1,0 +1,9 @@
+data,id,campo,antes,depois,motivo
+2026-12-27,TEC-003,A_en,,None,"Alternativa vazia no arquivo de origem; a versão em português traz ""Nenhum"""
+2026-12-27,ECO-099,C_pt,Pode-se ter tanto vantagens absolutas quanto comparativas em produzir x.,Pode-se ter vantagem absoluta e nenhuma vantagem comparativa em produzir x.,A tradução repetia a alternativa B
+2026-12-27,HIS-054,pergunta_pt,e que não causaram muitos danos de forma geral.,e que causaram muitos danos por toda a região.,"Sentido invertido: ""who have done much damage all around"""
+2026-12-27,HIS-002,pergunta_pt,500 anos mais velha,540 anos mais velha,"""five hundred forty years older"""
+2026-12-27,HIS-016,pergunta_pt,500 anos mais velha,540 anos mais velha,"""five hundred forty years older"""
+2026-12-27,HIS-031,pergunta_pt,Mas há um Deus e há um salvador também;,Que há um Deus e que há um Salvador também;,"""That there's a God, that there's a Saviour too"""
+2026-12-27,HIS-044,pergunta_pt,Mas há um Deus e há um salvador também;,Que há um Deus e que há um Salvador também;,"""That there's a God, that there's a Saviour too"""
+2026-12-27,HIS-046,pergunta_pt,Mas há um Deus e há um salvador também;,Que há um Deus e que há um Salvador também;,"""That there's a God, that there's a Saviour too"""
