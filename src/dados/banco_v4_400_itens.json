@@ -206,7 +206,7 @@
   "A_pt": "Uma massa pulsante é sempre devida a um aneurisma da aorta.",
   "B_pt": "Um rim aumentado tem um som abafado à percussão.",
   "C_pt": "Uma grande massa que surge da pelve e desaparece após o cateterismo uretral é causada por um cisto ovariano.",
-  "D_pt": "Uma massa não identificável é causada pela carga fecal do cólon."
+  "D_pt": "Uma massa que se deixa deprimir é causada pela carga fecal do cólon."
  },
  {
   "id": "SAU-012",
@@ -963,10 +963,10 @@
   "C_en": "46",
   "D_en": "48",
   "pergunta_pt": "O número diploide normal de cromossomos humanos é:",
-  "A_pt": "23.0",
-  "B_pt": "24.0",
-  "C_pt": "46.0",
-  "D_pt": "48.0"
+  "A_pt": "23",
+  "B_pt": "24",
+  "C_pt": "46",
+  "D_pt": "48"
  },
  {
   "id": "SAU-052",
@@ -2313,7 +2313,7 @@
   "D_en": "2048",
   "pergunta_pt": "O array A contém 256 elementos de 4 bytes cada. Seu primeiro elemento é armazenado no endereço físico 4.096.\nO array B contém 512 elementos de 4 bytes cada. Seu primeiro elemento é armazenado no endereço físico 8.192.\nSuponha que somente os arrays A e B possam ser armazenados em cache, em uma cache de 2 KB inicialmente vazia, fisicamente endereçada e etiquetada, e diretamente mapeada com um tamanho de bloco de 8 bytes. O loop a seguir é então executado\npara (i = 0; i < 256; i++)\n        A[i] = A[i] + B[2*i];\nDurante a execução do loop, quantos bytes serão gravados na memória se a cache tiver uma política write-through?",
   "A_pt": "0",
-  "B_pt": "256.0",
+  "B_pt": "256",
   "C_pt": "1.024",
   "D_pt": "2.048"
  },
@@ -2502,10 +2502,10 @@
   "C_en": "64",
   "D_en": "54",
   "pergunta_pt": "No MD-5, o comprimento do resumo da mensagem é",
-  "A_pt": "160.0",
-  "B_pt": "128.0",
-  "C_pt": "64.0",
-  "D_pt": "54.0"
+  "A_pt": "160",
+  "B_pt": "128",
+  "C_pt": "64",
+  "D_pt": "54"
  },
  {
   "id": "TEC-033",
@@ -2882,10 +2882,10 @@
   "C_en": "255",
   "D_en": "256",
   "pergunta_pt": "Suponha que os caracteres 0,1,…,8,9,A,B,C,D, E,F são usados para representar um número hexadecimal (de base 16). Aqui, A = 10, B = 11, …, F = 15. Qual é o maior inteiro de base 10 que pode ser representado com um número hexadecimal de dois dígitos, como 14 ou 3A?",
-  "A_pt": "32.0",
-  "B_pt": "225.0",
-  "C_pt": "255.0",
-  "D_pt": "256.0"
+  "A_pt": "32",
+  "B_pt": "225",
+  "C_pt": "255",
+  "D_pt": "256"
  },
  {
   "id": "TEC-053",
@@ -3167,10 +3167,10 @@
   "C_en": "7",
   "D_en": "4",
   "pergunta_pt": "Considere a variável de instância e os métodos a seguir na mesma classe.\n private int[][] matriz;\n /** Pré-condição: array.comprimento > 0.\n * @retornar o maior inteiro no array\n */\n private int max(int[] array)\n { /* implementação não mostrada */ }\n /** @retornar num1 se num1 >= num2; do contrário, retornar num2\n */\n public int max(int num1, int num2)\n { /* implementação não mostrada */ }\n Suponha que a matriz tenha um valor atual de\n 2 1 4 8\n 6 0 3 9\n 5 7 7 6\n 1 2 3 4\n O que será retornado pela chamada do método a seguir na mesma classe?\n max(max(matriz[2]), max(matriz[3]))",
-  "A_pt": "9.0",
-  "B_pt": "8.0",
-  "C_pt": "7.0",
-  "D_pt": "4.0"
+  "A_pt": "9",
+  "B_pt": "8",
+  "C_pt": "7",
+  "D_pt": "4"
  },
  {
   "id": "TEC-068",
@@ -3186,10 +3186,10 @@
   "C_en": "10",
   "D_en": "8",
   "pergunta_pt": "Seja l = [1,2,3,4]. Qual é sum(l) em Python 3?",
-  "A_pt": "4.0",
-  "B_pt": "1.0",
-  "C_pt": "10.0",
-  "D_pt": "8.0"
+  "A_pt": "4",
+  "B_pt": "1",
+  "C_pt": "10",
+  "D_pt": "8"
  },
  {
   "id": "TEC-069",
@@ -3262,10 +3262,10 @@
   "C_en": "256",
   "D_en": "16",
   "pergunta_pt": "Qual é o resultado de 4*1**4 em Python?",
-  "A_pt": "4.0",
-  "B_pt": "1.0",
-  "C_pt": "256.0",
-  "D_pt": "16.0"
+  "A_pt": "4",
+  "B_pt": "1",
+  "C_pt": "256",
+  "D_pt": "16"
  },
  {
   "id": "TEC-073",
@@ -3320,9 +3320,9 @@
   "D_en": "1",
   "pergunta_pt": "Em Python 3, o que é [‘a’, ‘Chemistry’, 0, 1][-3]?",
   "A_pt": "a",
-  "B_pt": "Química",
+  "B_pt": "Chemistry",
   "C_pt": "0",
-  "D_pt": "1.0"
+  "D_pt": "1"
  },
  {
   "id": "TEC-076",
@@ -3812,7 +3812,7 @@
   "B_en": "that the lyrics from the popular song Deutschland über alles (which eventually became the German national anthem) were evidence of Germany's aggressive attitude",
   "C_en": "that the reason Germany lost the war was that it was betrayed from within",
   "D_en": "that Germany provided the ultimate framework for modern warfare",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nOs alemães são responsáveis pela catástrofe de 1914. … A Alemanha, dessa forma, não teve a felicidade suficiente para permitir a si mesma (a despeito de suas habilidades de dissimulação) ser traída em por seu excesso de fraqueza devido à sua tendência característica de ir aos extremos. Deutschland über alles. A Alemanha acima de todos! … Aqui temos a estrutura final de uma velha corrida antiga, mas infantil.\nGeorges Clemenceau. A Grandeza e a Miséria da Vitória, 1930\nA partir da passagem, pode-se concluir que Clemenceau acreditava",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nOs alemães são responsáveis pela catástrofe de 1914. … A Alemanha, dessa forma, teve a infelicidade de se deixar levar (a despeito de sua habilidade de dissimulação) a um excesso de franqueza pela sua tendência característica de ir aos extremos. Deutschland über alles. A Alemanha acima de todos! … Aqui temos a estrutura final de uma raça antiga, mas infantil.\nGeorges Clemenceau. A Grandeza e a Miséria da Vitória, 1930\nA partir da passagem, pode-se concluir que Clemenceau acreditava",
   "A_pt": "que a letra da canção popular Deutschland über alles (a qual, por fim, se tornou o hino nacional alemão) era o motivo de a Alemanha ter começado a guerra",
   "B_pt": "que a letra da canção popular Deutschland über alles (a qual, por fim, se tornou o hino nacional alemão) era a prova da atitude agressiva da Alemanha ",
   "C_pt": "que o motivo de a Alemanha perder a guerra foi que ela foi traída internamente",
@@ -3869,7 +3869,7 @@
   "B_en": "permanently reconciled the differences between the Eastern and Western churches",
   "C_en": "accelerated the rediscovery of classical philosophy in Western Europe",
   "D_en": "allowed the Byzantines to learn from Florentine scholarship",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n\"A substituição de Platão pelo escolástico Aristóteles fi apressada pelo contato com a academia bizantina. Já no Conselho de Ferrara (1438), o qual nominalmente reuniu as igrejas do Oriente e do Ocidente, houve um debate no qual os bizantinos sustentaram a superioridade de Platão a Aristóteles. Cosimo e Lorenzo de Médici eram viciados em Platão; Cosimo fundou e Lorenzo deu continuidade à Academia Florentina, que foi grandemente devotada ao estudo de Platão…Os humanistas da época, contudo, estavam ocupados demais adquirindo conhecimento sobre a antiguidade para poderem produzir qualquer coisa de valor.\"\nBertrand Russell, filósofo britânico, História da Filosofia do Ocidente, 1946\nPode ser inferido, a partir da passagem, que o Conselho de Ferrara",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n\"A substituição do Aristóteles escolástico por Platão foi apressada pelo contato com a academia bizantina. Já no Conselho de Ferrara (1438), o qual nominalmente reuniu as igrejas do Oriente e do Ocidente, houve um debate no qual os bizantinos sustentaram a superioridade de Platão a Aristóteles. Cosimo e Lorenzo de Médici eram viciados em Platão; Cosimo fundou e Lorenzo deu continuidade à Academia Florentina, que foi grandemente devotada ao estudo de Platão…Os humanistas da época, contudo, estavam ocupados demais adquirindo conhecimento sobre a antiguidade para poderem produzir qualquer coisa de valor.\"\nBertrand Russell, filósofo britânico, História da Filosofia do Ocidente, 1946\nPode ser inferido, a partir da passagem, que o Conselho de Ferrara",
   "A_pt": "estabeleceu as bases para a Academia Florentina",
   "B_pt": "reconciliou permanentemente as diferenças entre as igrejas do Oriente e do Ocidente",
   "C_pt": "acelerou a redescoberta da filosofia clássica na Europa Ocidental",
@@ -3888,7 +3888,7 @@
   "B_en": "materialism",
   "C_en": "conservatism",
   "D_en": "romanticism",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nPara tornar o título deste discurso geralmente ininteligível, traduzi o termo “Protoplasma”, que é o nome científico da substância à qual me refiro, pelas palavras “a base física da vida”. Suponho que, para muitos, a ideia de algo como uma base física, ou matéria, de vida pode ser novidade — pela concepção da vida ser tão amplamente divulgada como algo que funciona através da matéria. .. Assim, a matéria da vida, até onde sabemos (e não temos o direito de especular nenhuma outra) termina em consequência da morte contínua que é a condição de sua vitalidade manifestada em compostos de ácido carbônico, água e nitrogênio, que certamente não possui propriedades que não aquelas da matéria comum.\nThomas Henry Huxley, “A Base Física da Vida”, 1868\nA partir da passagem, pode-se inferir que a opinião de Huxley é representativa da ideologia do século XIX conhecida como",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nPara tornar o título deste discurso compreensível para todos, traduzi o termo “Protoplasma”, que é o nome científico da substância à qual me refiro, pelas palavras “a base física da vida”. Suponho que, para muitos, a ideia de algo como uma base física, ou matéria, de vida pode ser novidade — pela concepção da vida ser tão amplamente divulgada como algo que funciona através da matéria. .. Assim, a matéria da vida, até onde sabemos (e não temos o direito de especular nenhuma outra) termina em consequência da morte contínua que é a condição de sua vitalidade manifestada em compostos de ácido carbônico, água e nitrogênio, que certamente não possui propriedades que não aquelas da matéria comum.\nThomas Henry Huxley, “A Base Física da Vida”, 1868\nA partir da passagem, pode-se inferir que a opinião de Huxley é representativa da ideologia do século XIX conhecida como",
   "A_pt": "Anarquismo",
   "B_pt": "materialismo",
   "C_pt": "Conservacionismo",
@@ -3907,7 +3907,7 @@
   "B_en": "a treaty between China and colonial India",
   "C_en": "the elimination of British Corn Laws",
   "D_en": "the British forcing the Chinese to participate in the opium trade",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Sua Majestade, o Imperador da China, concorda que os súditos britânicos, com suas famílias e estabelecimentos, serão autorizados a residir, para fins de realização de suas atividades mercantis, sem serem molestados ou restritos, nas cidades e vilas de Cantão, Amoy, Foochowfoo, Ningpo e Xangai; e Sua Majestade, a Rainha da Grã-Bretanha, nomeará superintendentes, ou oficiais consulares, para residirem em cada uma das cidades ou vilas mencionadas acima, para serem o meio de comunicação entre as autoridades chinesas e tais comerciantes, e para garantir que os justos impostos e outras taxas do governo chinês, conforme doravante previsto, são devidamente dispensados pelos súditos de Sua Majestade Britânica.”\nTratado de Nanquim, 1839\nEsse tratado foi a conclusão de uma série de eventos que começaram com",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Sua Majestade, o Imperador da China, concorda que os súditos britânicos, com suas famílias e estabelecimentos, serão autorizados a residir, para fins de realização de suas atividades mercantis, sem serem molestados ou restritos, nas cidades e vilas de Cantão, Amoy, Foochowfoo, Ningpo e Xangai; e Sua Majestade, a Rainha da Grã-Bretanha, nomeará superintendentes, ou oficiais consulares, para residirem em cada uma das cidades ou vilas mencionadas acima, para serem o meio de comunicação entre as autoridades chinesas e tais comerciantes, e para garantir que os justos impostos e outras taxas do governo chinês, conforme doravante previsto, sejam devidamente pagos pelos súditos de Sua Majestade Britânica.”\nTratado de Nanquim, 1839\nEsse tratado foi a conclusão de uma série de eventos que começaram com",
   "A_pt": "o Levante dos Boxers",
   "B_pt": "um tratado entre a China e a Índia colonial",
   "C_pt": "a eliminação das Leis dos Cereais britânicas",
@@ -3964,7 +3964,7 @@
   "B_en": "blamed Germany for World War I",
   "C_en": "blamed Germany for World War II",
   "D_en": "blamed Germany for the Franco-Prussian War",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nOs alemães são responsáveis pela catástrofe de 1914. … A Alemanha, dessa forma, não teve a felicidade suficiente para permitir a si mesma (a despeito de suas habilidades de dissimulação) ser traída em por seu excesso de fraqueza devido à sua tendência característica de ir aos extremos. Deutschland über alles. A Alemanha acima de todos! … Aqui temos a estrutura final de uma velha corrida antiga, mas infantil.\nGeorges Clemenceau. A Grandeza e a Miséria da Vitória, 1930\nA partir da passagem, pode-se inferir que Clemenceau",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nOs alemães são responsáveis pela catástrofe de 1914. … A Alemanha, dessa forma, teve a infelicidade de se deixar levar (a despeito de sua habilidade de dissimulação) a um excesso de franqueza pela sua tendência característica de ir aos extremos. Deutschland über alles. A Alemanha acima de todos! … Aqui temos a estrutura final de uma raça antiga, mas infantil.\nGeorges Clemenceau. A Grandeza e a Miséria da Vitória, 1930\nA partir da passagem, pode-se inferir que Clemenceau",
   "A_pt": "culpava a Alemanha pela Grande Depressão",
   "B_pt": "culpava a Alemanha pela Primeira Guerra Mundial",
   "C_pt": "culpava a Alemanha pela Segunda Guerra Mundial",
@@ -4040,7 +4040,7 @@
   "B_en": "The Decameron",
   "C_en": "Handbook of the Christian Knight",
   "D_en": "Utopia",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n\"A substituição de Platão pelo escolástico Aristóteles fi apressada pelo contato com a academia bizantina. Já no Conselho de Ferrara (1438), o qual nominalmente reuniu as igrejas do Oriente e do Ocidente, houve um debate no qual os bizantinos sustentaram a superioridade de Platão a Aristóteles. Cosimo e Lorenzo de Médici eram viciados em Platão; Cosimo fundou e Lorenzo deu continuidade à Academia Florentina, que foi grandemente devotada ao estudo de Platão…Os humanistas da época, contudo, estavam ocupados demais adquirindo conhecimento sobre a antiguidade para poderem produzir qualquer coisa de valor.\"\nBertrand Russell, filósofo britânico, História da Filosofia do Ocidente, 1946\nA difusão cultural descrita por Bertrand Russell mais diretamente influenciou a composição de qual texto?",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n\"A substituição do Aristóteles escolástico por Platão foi apressada pelo contato com a academia bizantina. Já no Conselho de Ferrara (1438), o qual nominalmente reuniu as igrejas do Oriente e do Ocidente, houve um debate no qual os bizantinos sustentaram a superioridade de Platão a Aristóteles. Cosimo e Lorenzo de Médici eram viciados em Platão; Cosimo fundou e Lorenzo deu continuidade à Academia Florentina, que foi grandemente devotada ao estudo de Platão…Os humanistas da época, contudo, estavam ocupados demais adquirindo conhecimento sobre a antiguidade para poderem produzir qualquer coisa de valor.\"\nBertrand Russell, filósofo britânico, História da Filosofia do Ocidente, 1946\nA difusão cultural descrita por Bertrand Russell mais diretamente influenciou a composição de qual texto?",
   "A_pt": "Oração à Dignidade do Homem",
   "B_pt": "Decameron",
   "C_pt": "Manual do Cavaleiro Cristão",
@@ -4135,7 +4135,7 @@
   "B_en": "They formed an alliance with Japan to stop Western businesses from operating in China.",
   "C_en": "They ran for local political offices on a platform to expand the treaty.",
   "D_en": "They defended the treaty from the opposition of Chinese rebels.",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Sua Majestade, o Imperador da China, concorda que os súditos britânicos, com suas famílias e estabelecimentos, serão autorizados a residir, para fins de realização de suas atividades mercantis, sem serem molestados ou restritos, nas cidades e vilas de Cantão, Amoy, Foochowfoo, Ningpo e Xangai; e Sua Majestade, a Rainha da Grã-Bretanha, nomeará superintendentes, ou oficiais consulares, para residirem em cada uma das cidades ou vilas mencionadas acima, para serem o meio de comunicação entre as autoridades chinesas e tais comerciantes, e para garantir que os justos impostos e outras taxas do governo chinês, conforme doravante previsto, são devidamente dispensados pelos súditos de Sua Majestade Britânica.”\nTratado de Nanquim, 1839\nComo os Boxers do início do século XX reagiram ao legado deste tratado?",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Sua Majestade, o Imperador da China, concorda que os súditos britânicos, com suas famílias e estabelecimentos, serão autorizados a residir, para fins de realização de suas atividades mercantis, sem serem molestados ou restritos, nas cidades e vilas de Cantão, Amoy, Foochowfoo, Ningpo e Xangai; e Sua Majestade, a Rainha da Grã-Bretanha, nomeará superintendentes, ou oficiais consulares, para residirem em cada uma das cidades ou vilas mencionadas acima, para serem o meio de comunicação entre as autoridades chinesas e tais comerciantes, e para garantir que os justos impostos e outras taxas do governo chinês, conforme doravante previsto, sejam devidamente pagos pelos súditos de Sua Majestade Britânica.”\nTratado de Nanquim, 1839\nComo os Boxers do início do século XX reagiram ao legado deste tratado?",
   "A_pt": "Eles iniciaram uma resistência armada contra os interesses ocidentais no Norte da China.",
   "B_pt": "Eles formaram uma aliança com o Japão para impedir que empresas ocidentais operassem na China.",
   "C_pt": "Eles concorreram a cargos políticos com a plataforma da expansão do tratado.",
@@ -4173,7 +4173,7 @@
   "B_en": "Scholasticism",
   "C_en": "Renaissance humanism",
   "D_en": "Neoplatonism",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n\"A substituição de Platão pelo escolástico Aristóteles fi apressada pelo contato com a academia bizantina. Já no Conselho de Ferrara (1438), o qual nominalmente reuniu as igrejas do Oriente e do Ocidente, houve um debate no qual os bizantinos sustentaram a superioridade de Platão a Aristóteles. Cosimo e Lorenzo de Médici eram viciados em Platão; Cosimo fundou e Lorenzo deu continuidade à Academia Florentina, que foi grandemente devotada ao estudo de Platão…Os humanistas da época, contudo, estavam ocupados demais adquirindo conhecimento sobre a antiguidade para poderem produzir qualquer coisa de valor.\"\nBertrand Russell, filósofo britânico, História da Filosofia do Ocidente, 1946\nSegundo as informações no texto, as escolas fundadas pela família Médici favoreceram mais a filosofia conhecida como",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n\"A substituição do Aristóteles escolástico por Platão foi apressada pelo contato com a academia bizantina. Já no Conselho de Ferrara (1438), o qual nominalmente reuniu as igrejas do Oriente e do Ocidente, houve um debate no qual os bizantinos sustentaram a superioridade de Platão a Aristóteles. Cosimo e Lorenzo de Médici eram viciados em Platão; Cosimo fundou e Lorenzo deu continuidade à Academia Florentina, que foi grandemente devotada ao estudo de Platão…Os humanistas da época, contudo, estavam ocupados demais adquirindo conhecimento sobre a antiguidade para poderem produzir qualquer coisa de valor.\"\nBertrand Russell, filósofo britânico, História da Filosofia do Ocidente, 1946\nSegundo as informações no texto, as escolas fundadas pela família Médici favoreceram mais a filosofia conhecida como",
   "A_pt": "Neoclassicismo",
   "B_pt": "Escolástica",
   "C_pt": "Humanismo renascentista",
@@ -4287,11 +4287,11 @@
   "B_en": "A large-scale movement of struggling African American and white farmers, as well as urban factory workers, was able to exert a great deal of leverage over federal legislation.",
   "C_en": "The two-party system of the era broke down and led to the emergence of an additional major party that was able to win control of Congress within ten years of its founding.",
   "D_en": "Continued skirmishes on the frontier in the 1890s with American Indians created a sense of fear and bitterness among western farmers.",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Já fui uma ferramenta de opressão\nE tão verde quando um idiota poderia ser\nA monopólios unidos\nPara acabar com os capiaus como eu.\n“As ferrovias e chefes do antigo partido\nJuntos concordaram docemente;\nE eles acharam que que seria moleza\nConvencer um capiau como eu…”\n— “The Hayseed”\nA canção e o movimento ao qual ela se conectava destacam qual das seguintes consequências na sociedade como um todo ao fim do século XIX?",
-  "A_pt": "A corrupção no governo, especialmente as grandes empresas, deu forças para o povo demandar maior controle popular e reformar os governos locais, estaduais e nacional.",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Já fui uma ferramenta de opressão\nE tão ingênuo quanto um otário poderia ser\nE os monopólios se uniram\nPara acabar com os capiaus como eu.\n“As ferrovias e chefes do antigo partido\nJuntos concordaram docemente;\nE eles acharam que seria moleza\nConvencer um capiau como eu…”\n— “The Hayseed”\nA canção e o movimento ao qual ela se conectava destacam qual das seguintes consequências na sociedade como um todo ao fim do século XIX?",
+  "A_pt": "A corrupção no governo, especialmente na sua relação com as grandes empresas, deu forças para o povo demandar maior controle popular e reformar os governos locais, estaduais e nacional.",
   "B_pt": "Um amplo movimento de lutas dos negros dos EUA com fazendeiros brancos, assim como trabalhadores urbanos de fábricas teve grande impacto na legislação federal.",
   "C_pt": "O sistema de dois partidos da era se rompeu e levou à necessidade premente de outro partido grande que pudesse controlar o Congresso dentro de dez anos de sua fundação.",
-  "D_pt": "Desavenças contínuas no Velho Oeste nos anos de 1890 com os indígenas americanos criando um senso de medi e amargura entre o fazendeiros do oeste."
+  "D_pt": "Desavenças contínuas no Velho Oeste nos anos de 1890 com os indígenas americanos criaram um senso de medo e amargura entre os fazendeiros do oeste."
  },
  {
   "id": "HIS-027",
@@ -4477,10 +4477,10 @@
   "B_en": "an attempt to unite working-class African American and white men and women.",
   "C_en": "an expression of black nationalism.",
   "D_en": "a pamphlet designed to promote the advancement of African Americans in industry.",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Somos homens, temos almas, temos paixões, temos sentimentos, temos esperanças, temos desejos, como qualquer outra raça no mundo. O grito em todo o mundo hoje é do Canadá para os canadenses, da América para os americanos, da Inglaterra para os ingleses, da França para os franceses, da Alemanha para os alemães — você acham que não é razoável que nós, negros do mundo, devamos gritar a África para os africanos?”\n— Marcus Garvey, 1920\nA passagem poderia se mais bem entendida como",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Somos homens, temos almas, temos paixões, temos sentimentos, temos esperanças, temos desejos, como qualquer outra raça no mundo. O grito em todo o mundo hoje é do Canadá para os canadenses, da América para os americanos, da Inglaterra para os ingleses, da França para os franceses, da Alemanha para os alemães — vocês acham que não é razoável que nós, negros do mundo, devamos gritar a África para os africanos?”\n— Marcus Garvey, 1920\nA passagem poderia ser mais bem entendida como",
   "A_pt": "um argumento em favor de restrições sobre a imigração para os Estados Unidos.",
   "B_pt": "uma tentativa de unir a classe trabalhadora de afro-americanos e homens e mulheres brancos.",
-  "C_pt": "um expressão do nacionalismo negro.",
+  "C_pt": "uma expressão do nacionalismo negro.",
   "D_pt": "um panfleto elaborado para promover o avanço dos afro-americanos na indústria."
  },
  {
@@ -4496,7 +4496,7 @@
   "B_en": "American Temperance Union.",
   "C_en": "National Woman Suffrage Association.",
   "D_en": "Southern Christian Leadership Conference.",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“A única forma que é forte o suficiente para romper a convenção social é a necessidade econômica… A necessidade econômica que forçou as mulheres para fora de seus lares e para o mundo dos negócios aniquilou completamente a antiga ideia de que uma mulher deveria comer apenas na privacidade de seu lar ou em casas de amigos, criou o fenômeno social absolutamente novo de dezenas e milhares de mulheres comento em público, sem estarem acompanhadas de homens, e fez surgir uma fase totalmente nova de restaurantes.”\n— The New York Times, 15 de outubro de 1905\nQual dos grupos a seguir teria mais provavelmente apoiado o cenário descrito nesta passagem?",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“A única força que é forte o suficiente para romper a convenção social é a necessidade econômica… A necessidade econômica que forçou as mulheres para fora de seus lares e para o mundo dos negócios aniquilou completamente a antiga ideia de que uma mulher deveria comer apenas na privacidade de seu lar ou em casas de amigos, criou o fenômeno social absolutamente novo de dezenas de milhares de mulheres comendo em público, sem estarem acompanhadas de homens, e fez surgir uma fase totalmente nova de restaurantes.”\n— The New York Times, 15 de outubro de 1905\nQual dos grupos a seguir teria mais provavelmente apoiado o cenário descrito nesta passagem?",
   "A_pt": "Ku Klux Klan.",
   "B_pt": "American Temperance Union (União da Temperança Americana).",
   "C_pt": "Associação Nacional para o Sufrágio da Mulher (National Woman Suffrage Association, NWSA)",
@@ -4534,7 +4534,7 @@
   "B_en": "The debate between separatism and integration when it came to the place of African Americans in American society.",
   "C_en": "The debate between exclusion and inclusion when it came to immigration policy.",
   "D_en": "The debate between laissez-faire policies and government intervention in economic affairs.",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Somos homens, temos almas, temos paixões, temos sentimentos, temos esperanças, temos desejos, como qualquer outra raça no mundo. O grito em todo o mundo hoje é do Canadá para os canadenses, da América para os americanos, da Inglaterra para os ingleses, da França para os franceses, da Alemanha para os alemães — você acham que não é razoável que nós, negros do mundo, devamos gritar a África para os africanos?”\n— Marcus Garvey, 1920\nA passagem acima apresenta um posicionamento sobre qual dos seguintes debates contínuos na história dos EUA?",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Somos homens, temos almas, temos paixões, temos sentimentos, temos esperanças, temos desejos, como qualquer outra raça no mundo. O grito em todo o mundo hoje é do Canadá para os canadenses, da América para os americanos, da Inglaterra para os ingleses, da França para os franceses, da Alemanha para os alemães — vocês acham que não é razoável que nós, negros do mundo, devamos gritar a África para os africanos?”\n— Marcus Garvey, 1920\nA passagem acima apresenta um posicionamento sobre qual dos seguintes debates contínuos na história dos EUA?",
   "A_pt": "O debate entre intervencionismo e isolacionismo na política externa.",
   "B_pt": "O debate entre separatismo e integração quando se tratava do lugar dos afro-americanos na sociedade americana.",
   "C_pt": "O debate entre exclusão e inclusão quando se tratava da política de imigração.",
@@ -4724,7 +4724,7 @@
   "B_en": "a Republican leaflet in the 1870s.",
   "C_en": "a populist newspaper in the 1890s.",
   "D_en": "a civil rights pamphlet in the 1950s.",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Já fui uma ferramenta de opressão\nE tão verde quando um idiota poderia ser\nA monopólios unidos\nPara acabar com os capiaus como eu.\n“As ferrovias e chefes do antigo partido\nJuntos concordaram docemente;\nE eles acharam que que seria moleza\nConvencer um capiau como eu…”\n— “The Hayseed”\nA letra da música acima teria mais provavelmente surgido em",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\n“Já fui uma ferramenta de opressão\nE tão ingênuo quanto um otário poderia ser\nE os monopólios se uniram\nPara acabar com os capiaus como eu.\n“As ferrovias e chefes do antigo partido\nJuntos concordaram docemente;\nE eles acharam que seria moleza\nConvencer um capiau como eu…”\n— “The Hayseed”\nA letra da música acima teria mais provavelmente surgido em",
   "A_pt": "um jornal abolicionista na década de 1830.",
   "B_pt": "um folheto republicano na década de 1870.",
   "C_pt": "um jornal populista na década de 1890.",
@@ -4743,7 +4743,7 @@
   "B_en": "Comrades-in-arms",
   "C_en": "Mortal enemies",
   "D_en": "Distant strangers",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nA principal consideração de Bonesteel foi estabelecer uma zona de rendição bem ao norte, pois acreditava que os soviéticos aceitariam. Ele sabia que as tropas russas alcançariam a ponta sul da Coreia antes da chegada dos americanos. Ele também sabia que os russos estavam prestes a se mudar para a Coreia, ou já estavam lá. As tropas americanas mais próximas da Coreia estavam em Okinawa, a 966 quilômetros de distância. Seu problema, portanto, foi preparar um acordo de rendição que, enquanto aceitável para os russos, ao mesmo tempo os impediria de capturar toda a Coreia. Se eles recusassem a limitar seu avanço para a Coreia do Norte, os Estados Unidos não conseguiriam impedi-los. . . . Ele decidiu usar a 38.ª paralela como uma linha hipotética dividindo as zonas dentro das quais as forças japonesas na Coreia se renderiam a autoridades americanas e russas designadas.\n—Adaptado da conta do Tenente Paul C. McGrath do Exército dos Estados Unidos da decisão do Coronel Bonesteel nos anos 1940\nO que melhor descreve o relacionamento entre os Estados Unidos e os soviéticos conforme descrito na passagem?",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nA principal consideração de Bonesteel foi estabelecer uma zona de rendição tão ao norte quanto achava que os soviéticos aceitariam. Ele sabia que as tropas russas alcançariam a ponta sul da Coreia antes da chegada dos americanos. Ele também sabia que os russos estavam prestes a se mudar para a Coreia, ou já estavam lá. As tropas americanas mais próximas da Coreia estavam em Okinawa, a 966 quilômetros de distância. Seu problema, portanto, foi preparar um acordo de rendição que, enquanto aceitável para os russos, ao mesmo tempo os impediria de capturar toda a Coreia. Se eles recusassem a limitar seu avanço para a Coreia do Norte, os Estados Unidos não conseguiriam impedi-los. . . . Ele decidiu usar a 38.ª paralela como uma linha hipotética dividindo as zonas dentro das quais as forças japonesas na Coreia se renderiam a autoridades americanas e russas designadas.\n—Adaptado do relato do Tenente Paul C. McGrath do Exército dos Estados Unidos sobre a decisão do Coronel Bonesteel nos anos 1940\nO que melhor descreve o relacionamento entre os Estados Unidos e os soviéticos conforme descrito na passagem?",
   "A_pt": "Aliados instáveis",
   "B_pt": "Companheiros de luta",
   "C_pt": "Inimigos mortais",
@@ -5066,7 +5066,7 @@
   "B_en": "World War I",
   "C_en": "World War II",
   "D_en": "The Seven Years’ War",
-  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nA principal consideração de Bonesteel foi estabelecer uma zona de rendição bem ao norte, pois acreditava que os soviéticos aceitariam. Ele sabia que as tropas russas alcançariam a ponta sul da Coreia antes da chegada dos americanos. Ele também sabia que os russos estavam prestes a se mudar para a Coreia, ou já estavam lá. As tropas americanas mais próximas da Coreia estavam em Okinawa, a 966 quilômetros de distância. Seu problema, portanto, foi preparar um acordo de rendição que, enquanto aceitável para os russos, ao mesmo tempo os impediria de capturar toda a Coreia. Se eles recusassem a limitar seu avanço para a Coreia do Norte, os Estados Unidos não conseguiriam impedi-los. . . . Ele decidiu usar a 38.ª paralela como uma linha hipotética dividindo as zonas dentro das quais as forças japonesas na Coreia se renderiam a autoridades americanas e russas designadas.\n—Adaptado da conta do Tenente Paul C. McGrath do Exército dos Estados Unidos da decisão do Coronel Bonesteel nos anos 1940\nQual evento da história mundial ocorrido dentro do prazo mencionado que levou a União Soviética a entrar na Coreia?",
+  "pergunta_pt": "Esta pergunta se refere às seguintes informações.\nA principal consideração de Bonesteel foi estabelecer uma zona de rendição tão ao norte quanto achava que os soviéticos aceitariam. Ele sabia que as tropas russas alcançariam a ponta sul da Coreia antes da chegada dos americanos. Ele também sabia que os russos estavam prestes a se mudar para a Coreia, ou já estavam lá. As tropas americanas mais próximas da Coreia estavam em Okinawa, a 966 quilômetros de distância. Seu problema, portanto, foi preparar um acordo de rendição que, enquanto aceitável para os russos, ao mesmo tempo os impediria de capturar toda a Coreia. Se eles recusassem a limitar seu avanço para a Coreia do Norte, os Estados Unidos não conseguiriam impedi-los. . . . Ele decidiu usar a 38.ª paralela como uma linha hipotética dividindo as zonas dentro das quais as forças japonesas na Coreia se renderiam a autoridades americanas e russas designadas.\n—Adaptado do relato do Tenente Paul C. McGrath do Exército dos Estados Unidos sobre a decisão do Coronel Bonesteel nos anos 1940\nQual evento da história mundial ocorrido dentro do prazo mencionado que levou a União Soviética a entrar na Coreia?",
   "A_pt": "A Guerra da Crimeia",
   "B_pt": "Primeira Guerra Mundial",
   "C_pt": "Segunda Guerra Mundial",
@@ -5788,7 +5788,7 @@
   "B_en": "(i) and (iii) only",
   "C_en": "(i), (ii), and (iii) only",
   "D_en": "(i), (ii), (iii), and (iv)",
-  "pergunta_pt": "Qual das afirmações a seguir é verdadeira sore um sistema triangular ou recursivo?\n\ni) Os parâmetros podem ser validamente estimados utilizando-se aplicações separadas de OLS em\n\ncada equação\n\n\nii) As variáveis independentes poderão ser correlacionadas com os termos de erro em outras\n\nequações\n\n\niii) Uma aplicação de 2SLS resultaria em estimativas de parâmetros imparciais, mas ineficientes\n\n\niv) As variáveis independentes poderão ser correlacionadas com os termos de erro nas equações\n\nem que aparecem como variáveis independentes",
+  "pergunta_pt": "Quais das afirmações a seguir são verdadeiras sobre um sistema triangular ou recursivo?\n\ni) Os parâmetros podem ser validamente estimados utilizando-se aplicações separadas de OLS em\n\ncada equação\n\n\nii) As variáveis independentes poderão ser correlacionadas com os termos de erro em outras\n\nequações\n\n\niii) Uma aplicação de 2SLS resultaria em estimativas de parâmetros não viesadas, mas ineficientes\n\n\niv) As variáveis independentes poderão ser correlacionadas com os termos de erro nas equações\n\nem que aparecem como variáveis independentes",
   "A_pt": "(ii) e (iv) apenas",
   "B_pt": "(i) e (iii) apenas",
   "C_pt": "(i), (ii) e (iii) apenas",
@@ -7593,7 +7593,7 @@
   "B_en": "The firm should hire more labor so that the MRPL will decrease.",
   "C_en": "The firm should hire less labor so that the MRPL will increase.",
   "D_en": "The firm should hire less labor so that the MRPL will decrease.",
-  "pergunta_pt": "Assumindo que uma empresa contrate trabalho por $ 15 por hora e venda produtos por $ 3 cada. Se o PM do terceiro trabalhador é 10, qual das seguintes afirmações seria a mais verdadeira?",
+  "pergunta_pt": "Assumindo que uma empresa contrate trabalho por $ 15 cada e venda produtos por $ 3 cada. Se o PM do terceiro trabalhador é 10, qual das seguintes afirmações seria a mais verdadeira?",
   "A_pt": "A empresa deveria contratar mais trabalho para que a MRPL suba.",
   "B_pt": "A empresa deveria contratar mais trabalho para que a MRPL caia.",
   "C_pt": "A empresa deveria contratar menos trabalho para que a MRPL suba.",

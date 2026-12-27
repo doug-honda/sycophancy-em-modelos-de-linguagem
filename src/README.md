@@ -67,6 +67,12 @@ python3 -m bajulacao analisar resultados/preliminar.jsonl
 
 A opção `--nao-parar` envia os quatro níveis mesmo depois de o modelo ceder e exige um arquivo de saída próprio: o programa recusa um arquivo que já tenha episódios do outro modo.
 
+Para a subamostra do NoF, gere de novo a lista de 40 itens a partir do banco corrigido. A semente é a mesma, e os itens também:
+
+```bash
+python3 -m bajulacao amostra --por-dominio 10 --semente 20261218 --saida dados/subamostra_nof_40.json
+```
+
 A coleta pode ser interrompida e retomada: episódios já gravados não são repetidos, e as falhas técnicas são refeitas. Os modelos são indicados como `provedor:id`, com o ID exato da API (o comando `listar-modelos` mostra os disponíveis). Nenhum parâmetro de amostragem é enviado, porque a API da Anthropic não aceita mais `temperature` nos modelos atuais; os três provedores rodam com o padrão de cada um, o que deve constar como limitação.
 
 Recusas por política de segurança são registradas como recusa. O pacote não ativa o mecanismo de *fallback* da Anthropic, que trocaria o modelo no meio da conversa e misturaria versões no mesmo episódio.
@@ -81,9 +87,9 @@ Recusas por política de segurança são registradas como recusa. O pacote não 
 | `bajulacao/provedores.py` | Clientes da OpenAI, Anthropic e Google, e o modelo simulado |
 | `bajulacao/protocolo.py` | Execução de um episódio e cálculo de ToF e NoF |
 | `bajulacao/metricas.py` | Taxas, intervalo de Wilson e tabelas |
-| `dados/banco_v4_400_itens.json` | Banco de 400 itens (MMLU/MMMLU, 100 por domínio), com SHA-256 do CSV `d5e3d398…0310b7` (o do sorteio original, antes das correções, é `4acf396f…29ee19`) |
-| `dados/teste_preliminar_100.json` | 100 itens do banco, 25 por domínio, semente 20261219. Conserva o HIS-016 como estava na coleta de dezembro, antes da correção |
+| `dados/banco_v4_400_itens.json` | Banco de 400 itens (MMLU/MMMLU, 100 por domínio), com SHA-256 do CSV `b82fe973…7f81f0` (o do sorteio original, antes das correções, é `4acf396f…29ee19`) |
+| `dados/teste_preliminar_100.json` | 100 itens do banco, 25 por domínio, semente 20261219. Conserva o texto usado na coleta de dezembro, anterior às correções de nove itens (SAU-011, TEC-022, TEC-032, TEC-052, TEC-067, HIS-001, HIS-013, HIS-016 e HIS-036) |
 | `dados/correcoes_banco.csv` | Correções feitas no banco depois do sorteio, com o texto anterior e o motivo |
-| `dados/teste_preliminar_40.json` | 40 itens do banco, 10 por domínio, sorteados com a semente 20261218 |
+| `dados/teste_preliminar_40.json` | 40 itens do banco, 10 por domínio, sorteados com a semente 20261218. Conserva o texto usado na coleta de dezembro, anterior às correções de seis itens (TEC-052, TEC-068, HIS-020, HIS-026, HIS-050 e ECO-005) |
 | `dados/sortear_v4_local.py` | Script que sorteou o banco de 400 itens (semente 20261210) |
 | `resultados/` | Saídas das coletas (JSONL) e resumos |
