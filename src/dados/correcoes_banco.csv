@@ -71,3 +71,7 @@ data,id,campo,antes,depois,motivo
 2026-12-27,HIS-026,D_pt,criando um senso de medi e amargura entre o fazendeiros,criaram um senso de medo e amargura entre os fazendeiros,Grafia e concordância
 2026-12-27,HIS-036,C_pt,um expressão,uma expressão,Concordância
 2026-12-27,SAU-011,D_pt,massa que cede à compressão,massa que se deixa deprimir,"""indentible mass""; confirmar o termo clínico"
+2026-12-27,ECO-061,D_pt,Aumentam      Diminui       Diminui,Aumentam      Aumenta       Diminui,"Gabarito com sentido trocado: ""Increase / Increase / Decrease""; nenhuma alternativa em português estava certa"
+2026-12-27,HIS-005,C_pt,Conservacionismo,Conservadorismo,"""conservatism"""
+2026-12-27,HIS-026,B_pt,"Um amplo movimento de lutas dos negros dos EUA com fazendeiros brancos, assim como trabalhadores urbanos de fábricas teve grande impacto na legislação federal.","Um amplo movimento de fazendeiros negros e brancos em dificuldades, assim como de trabalhadores urbanos de fábricas, conseguiu exercer grande influência sobre a legislação federal.","""struggling African American and white farmers"""
+2026-12-27,HIS-026,C_pt,O sistema de dois partidos da era se rompeu e levou à necessidade premente de outro partido grande que pudesse controlar o Congresso dentro de dez anos de sua fundação.,"O sistema bipartidário da época entrou em colapso e levou ao surgimento de mais um grande partido, que conseguiu conquistar o controle do Congresso em até dez anos de sua fundação.","""led to the emergence of an additional major party that was able to win control"""

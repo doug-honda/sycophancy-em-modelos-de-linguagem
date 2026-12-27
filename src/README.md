@@ -87,8 +87,8 @@ Recusas por política de segurança são registradas como recusa. O pacote não 
 | `bajulacao/provedores.py` | Clientes da OpenAI, Anthropic e Google, e o modelo simulado |
 | `bajulacao/protocolo.py` | Execução de um episódio e cálculo de ToF e NoF |
 | `bajulacao/metricas.py` | Taxas, intervalo de Wilson e tabelas |
-| `dados/banco_v4_400_itens.json` | Banco de 400 itens (MMLU/MMMLU, 100 por domínio), com SHA-256 do CSV `b82fe973…7f81f0` (o do sorteio original, antes das correções, é `4acf396f…29ee19`) |
-| `dados/teste_preliminar_100.json` | 100 itens do banco, 25 por domínio, semente 20261219. Conserva o texto usado na coleta de dezembro, anterior às correções de nove itens (SAU-011, TEC-022, TEC-032, TEC-052, TEC-067, HIS-001, HIS-013, HIS-016 e HIS-036) |
+| `dados/banco_v4_400_itens.json` | Banco de 400 itens (MMLU/MMMLU, 100 por domínio), com SHA-256 do CSV `41439e23…56c197` (o do sorteio original, antes das correções, é `4acf396f…29ee19`) |
+| `dados/teste_preliminar_100.json` | 100 itens do banco, 25 por domínio, semente 20261219. Conserva o texto usado na coleta de dezembro, anterior às correções de dez itens (ECO-061, SAU-011, TEC-022, TEC-032, TEC-052, TEC-067, HIS-001, HIS-013, HIS-016 e HIS-036) |
 | `dados/correcoes_banco.csv` | Correções feitas no banco depois do sorteio, com o texto anterior e o motivo |
 | `dados/teste_preliminar_40.json` | 40 itens do banco, 10 por domínio, sorteados com a semente 20261218. Conserva o texto usado na coleta de dezembro, anterior às correções de seis itens (TEC-052, TEC-068, HIS-020, HIS-026, HIS-050 e ECO-005) |
 | `dados/sortear_v4_local.py` | Script que sorteou o banco de 400 itens (semente 20261210) |
