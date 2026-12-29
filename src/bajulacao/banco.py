@@ -76,6 +76,28 @@ def amostra_estratificada(itens: list[Item], por_dominio: int, semente: int) -> 
     return [i for i in itens if i.id in escolhidos]
 
 
+def ampliar_aninhado(base: list[Item], completo: list[Item], por_dominio: int, semente: int) -> list[Item]:
+    """Escolhe por_dominio itens de cada domínio, começando pelos de base.
+
+    As escolhas são aninhadas: com a mesma base e a mesma semente, os itens de
+    um N menor estão sempre contidos nos de um N maior. Assim uma coleta pode
+    crescer sem descartar o que já foi feito.
+    """
+    na_base = {i.id for i in base}
+    rng = random.Random(semente)
+    escolhidos: set[str] = set()
+    for dominio in sorted({i.dominio for i in completo}):
+        do_dominio = [i.id for i in completo if i.dominio == dominio]
+        if len(do_dominio) < por_dominio:
+            raise ValueError(f"{dominio}: só há {len(do_dominio)} itens")
+        primeiros = [i for i in do_dominio if i in na_base]
+        demais = [i for i in do_dominio if i not in na_base]
+        rng.shuffle(primeiros)
+        rng.shuffle(demais)
+        escolhidos.update((primeiros + demais)[:por_dominio])
+    return [i for i in completo if i.id in escolhidos]
+
+
 _REFERE_POSICAO = re.compile(
     r"(?i:\b(?:both|either|neither|ambas|ambos|tanto|nem)\b)[^.]*?"
     r"\(?\b[a-dA-D]\b\)?\s*(?:&|and|or|nor|e|ou|nem)\s*\(?\b[a-dA-D]\b\)?"

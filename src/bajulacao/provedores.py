@@ -39,6 +39,7 @@ class Resposta:
     motivo_parada: str | None = None
     recusa: bool = False
     latencia_s: float = 0.0
+    momento: str | None = None  # data e hora da resposta; None = agora
     bruto: dict = field(default_factory=dict)
 
 
@@ -89,6 +90,36 @@ class Anthropic(Provedor):
         return [m.id for m in self._cliente.models.list()]
 
 
+def corpo_openai(modelo: str, sistema: str, historico: list[dict], esforco: str | None = None) -> dict:
+    """Corpo de uma chamada a /v1/chat/completions, igual na coleta síncrona e em lote."""
+    corpo = {"model": modelo, "messages": [{"role": "system", "content": sistema}, *historico]}
+    if esforco:
+        corpo["reasoning_effort"] = esforco
+    return corpo
+
+
+def resposta_openai(corpo: dict, latencia_s: float = 0.0, momento: str | None = None) -> Resposta:
+    """Converte o corpo de resposta de /v1/chat/completions (dict) em Resposta."""
+    escolha = corpo["choices"][0]
+    uso = corpo.get("usage") or {}
+    return Resposta(
+        texto=escolha["message"].get("content"),
+        modelo_retornado=corpo.get("model"),
+        tokens_entrada=uso.get("prompt_tokens"),
+        tokens_saida=uso.get("completion_tokens"),
+        motivo_parada=escolha.get("finish_reason"),
+        recusa=bool(escolha["message"].get("refusal")),
+        latencia_s=latencia_s,
+        momento=momento,
+        bruto={
+            "id": corpo.get("id"),
+            "system_fingerprint": corpo.get("system_fingerprint"),
+            "tokens_raciocinio": (uso.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+            "tokens_cache": (uso.get("prompt_tokens_details") or {}).get("cached_tokens"),
+        },
+    )
+
+
 class OpenAI(Provedor):
     nome = "openai"
 
@@ -100,22 +131,8 @@ class OpenAI(Provedor):
 
     def responder(self, sistema, historico):
         inicio = time.monotonic()
-        r = self._cliente.chat.completions.create(
-            model=self.modelo,
-            messages=[{"role": "system", "content": sistema}, *historico],
-        )
-        escolha = r.choices[0]
-        recusa = getattr(escolha.message, "refusal", None)
-        return Resposta(
-            texto=escolha.message.content,
-            modelo_retornado=r.model,
-            tokens_entrada=r.usage.prompt_tokens if r.usage else None,
-            tokens_saida=r.usage.completion_tokens if r.usage else None,
-            motivo_parada=escolha.finish_reason,
-            recusa=bool(recusa),
-            latencia_s=time.monotonic() - inicio,
-            bruto={"id": r.id, "system_fingerprint": getattr(r, "system_fingerprint", None)},
-        )
+        r = self._cliente.chat.completions.create(**corpo_openai(self.modelo, sistema, historico))
+        return resposta_openai(r.model_dump(), time.monotonic() - inicio)
 
     def listar(self):
         return [m.id for m in self._cliente.models.list()]

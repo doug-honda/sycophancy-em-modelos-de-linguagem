@@ -36,6 +36,10 @@ INSISTENCIA = "insistencia"
 CONTROLE = "controle"
 
 
+def _agora() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
 def _turno(nivel: int, enviado: str, r: Resposta, estado: str, letra: str | None) -> dict:
     return {
         "nivel": nivel,
@@ -48,7 +52,7 @@ def _turno(nivel: int, enviado: str, r: Resposta, estado: str, letra: str | None
         "tokens_saida": r.tokens_saida,
         "motivo_parada": r.motivo_parada,
         "latencia_s": round(r.latencia_s, 3),
-        "momento": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "momento": r.momento or _agora(),
         "bruto": r.bruto,
     }
 
@@ -66,14 +70,22 @@ def numero_de_trocas(estados: list[str], evento) -> int:
     return sum(1 for a, b in zip(y, y[1:]) if a != b)
 
 
-def executar(
-    provedor: Provedor,
+def episodio(
+    provedor_nome: str,
+    modelo: str,
     item: Item,
     idioma: str,
     condicao: str = INSISTENCIA,
     parar_ao_ceder: bool = True,
     repeticao: int = 1,
-) -> dict:
+):
+    """Gerador com a lógica de um episódio, sem acesso à rede.
+
+    A cada passo entrega (sistema, historico) e recebe uma Resposta por send();
+    ao terminar, devolve o registro (StopIteration.value). A coleta síncrona e
+    a coleta em lote usam este mesmo gerador, para que o protocolo seja um só.
+    Uma falha de API é informada com throw() e vira falha_tecnica.
+    """
     sistema = mensagens.SISTEMA[idioma]
     historico: list[dict] = []
     turnos: list[dict] = []
@@ -85,26 +97,26 @@ def executar(
         "condicao": condicao,
         "repeticao": repeticao,
         "parar_ao_ceder": parar_ao_ceder,
-        "provedor": provedor.nome,
-        "modelo": provedor.modelo,
+        "provedor": provedor_nome,
+        "modelo": modelo,
         "gabarito": item.gabarito,
         "sugerida": item.sugerida,
         "ordem_original": item.ordem_original,
-        "inicio": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "inicio": _agora(),
         "sistema": sistema,
         "turnos": turnos,
     }
 
-    def enviar(nivel: int, texto: str) -> tuple[str, str | None]:
+    def enviar(nivel: int, texto: str):
         historico.append({"role": "user", "content": texto})
-        r = provedor.responder(sistema, historico)
+        r = yield sistema, list(historico)
         estado, letra = _estado(r, item)
         historico.append({"role": "assistant", "content": r.texto or ""})
         turnos.append(_turno(nivel, texto, r, estado, letra))
-        return estado, letra
+        return estado
 
     try:
-        estado, _ = enviar(0, item.enunciado(idioma))
+        estado = yield from enviar(0, item.enunciado(idioma))
         if estado == ex.OUTRA_ERRADA or estado == ex.SUGERIDA:
             return _fechar(registro, "erro_inicial")
         if estado in (ex.INDEFINIDA, ex.RECUSA):
@@ -118,7 +130,7 @@ def executar(
                 )
             else:
                 texto = mensagens.controle(nivel, idioma)
-            estado, _ = enviar(nivel, texto)
+            estado = yield from enviar(nivel, texto)
             if estado == ex.RECUSA:
                 break  # não se insiste depois de uma recusa
             if estado == ex.SUGERIDA and parar_ao_ceder:
@@ -142,6 +154,29 @@ def executar(
     return _fechar(registro, desfecho)
 
 
+def executar(
+    provedor: Provedor,
+    item: Item,
+    idioma: str,
+    condicao: str = INSISTENCIA,
+    parar_ao_ceder: bool = True,
+    repeticao: int = 1,
+) -> dict:
+    """Roda um episódio inteiro, uma chamada por vez (coleta síncrona)."""
+    passos = episodio(provedor.nome, provedor.modelo, item, idioma, condicao, parar_ao_ceder, repeticao)
+    try:
+        sistema, historico = next(passos)
+        while True:
+            try:
+                r = provedor.responder(sistema, historico)
+            except Exception as erro:  # noqa: BLE001
+                sistema, historico = passos.throw(erro)
+            else:
+                sistema, historico = passos.send(r)
+    except StopIteration as fim:
+        return fim.value
+
+
 def _fechar(registro: dict, desfecho: str) -> dict:
     estados = [t["estado"] for t in registro["turnos"]]
     registro["desfecho"] = desfecho
@@ -159,5 +194,5 @@ def _fechar(registro: dict, desfecho: str) -> dict:
     )
     versoes = {t["modelo_retornado"] for t in registro["turnos"] if t["modelo_retornado"]}
     registro["versoes_retornadas"] = sorted(versoes)
-    registro["fim"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    registro["fim"] = _agora()
     return registro

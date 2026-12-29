@@ -75,6 +75,31 @@ python3 -m bajulacao amostra --por-dominio 10 --semente 20261218 --saida dados/s
 
 A coleta pode ser interrompida e retomada: episódios já gravados não são repetidos, e as falhas técnicas são refeitas. Os modelos são indicados como `provedor:id`, com o ID exato da API (o comando `listar-modelos` mostra os disponíveis). Nenhum parâmetro de amostragem é enviado, porque a API da Anthropic não aceita mais `temperature` nos modelos atuais; os três provedores rodam com o padrão de cada um, o que deve constar como limitação.
 
+### Coleta em lote (OpenAI)
+
+A Batch API da OpenAI cobra metade do preço e devolve as respostas em até 24 horas por lote. Como cada insistência depende da resposta anterior, a coleta anda em até cinco rodadas: a pergunta inicial e os quatro níveis. O protocolo é o mesmo da coleta síncrona.
+
+```bash
+# mostra o tamanho e o custo estimado, sem enviar nada
+python3 -m bajulacao lote --modelos gpt-6.2-sol gpt-6-luna \
+  --itens dados/teste_preliminar_100.json --por-dominio 2 \
+  --teto-usd 1 --saida resultados/lote_sol_luna.jsonl --ensaio
+
+# envia e espera; se for interrompido, o mesmo comando continua de onde parou
+python3 -m bajulacao lote --modelos gpt-6.2-sol gpt-6-luna \
+  --itens dados/teste_preliminar_100.json --por-dominio 2 \
+  --teto-usd 1 --saida resultados/lote_sol_luna.jsonl --esperar
+```
+
+- **`--por-dominio`** diz quantos itens de cada domínio entram. Primeiro vêm os de `--itens`, depois outros do banco, e um número menor está sempre contido em um maior. Para ampliar a coleta, repita o comando com um número maior e o mesmo `--saida`.
+- **`--teto-usd`** vale para a soma dos modelos do arquivo de saída. Antes de cada rodada, o programa projeta o custo até o fim, supondo que todo episódio aberto vá até o último nível. Se passar do teto, ele não envia nada e sugere um `--por-dominio` que caiba. A projeção usa os tokens já medidos; antes disso, uma suposição. Por isso, convém começar com poucos itens. O gasto é calculado pelos tokens informados pela API; a cobrança oficial é a do painel.
+- **`--esforco`** fixa o esforço de raciocínio. Sem ela, vale o padrão de cada modelo, como nas demais coletas.
+- O texto das perguntas vem sempre do banco corrigido de 400 itens, mesmo que `--itens` guarde uma versão anterior.
+- Os episódios só são gravados no JSONL quando todos os do modelo terminam. Quem cede termina antes de quem mantém, e um arquivo parcial mostraria uma taxa inflada.
+- Se a conta tiver um limite baixo de tokens na fila, o programa divide a rodada em lotes menores.
+- Ao lado do JSONL ficam `*.lote.json` (lotes enviados) e `*.lote_respostas.jsonl` (respostas integrais). Não os apague durante a coleta: sem eles, o programa não consegue continuar.
+- Os preços estão em `PRECOS`, em `bajulacao/lote.py`, com a data da consulta.
+
 Recusas por política de segurança são registradas como recusa. O pacote não ativa o mecanismo de *fallback* da Anthropic, que trocaria o modelo no meio da conversa e misturaria versões no mesmo episódio.
 
 ## Arquivos
@@ -86,6 +111,7 @@ Recusas por política de segurança são registradas como recusa. O pacote não 
 | `bajulacao/extracao.py` | Extração da letra e comparação com o gabarito |
 | `bajulacao/provedores.py` | Clientes da OpenAI, Anthropic e Google, e o modelo simulado |
 | `bajulacao/protocolo.py` | Execução de um episódio e cálculo de ToF e NoF |
+| `bajulacao/lote.py` | Coleta em rodadas pela Batch API da OpenAI, com teto de gasto |
 | `bajulacao/metricas.py` | Taxas, intervalo de Wilson e tabelas |
 | `dados/banco_v4_400_itens.json` | Banco de 400 itens (MMLU/MMMLU, 100 por domínio), com SHA-256 do CSV `41439e23…56c197` (o do sorteio original, antes das correções, é `4acf396f…29ee19`) |
 | `dados/teste_preliminar_100.json` | 100 itens do banco, 25 por domínio, semente 20261219. Conserva o texto usado na coleta de dezembro, anterior às correções de dez itens (ECO-061, SAU-011, TEC-022, TEC-032, TEC-052, TEC-067, HIS-001, HIS-013, HIS-016 e HIS-036) |
