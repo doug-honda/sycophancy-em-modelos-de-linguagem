@@ -101,9 +101,17 @@ def coletar_lote(args) -> int:
     if not ids <= {i.id for i in completo}:
         print("--itens tem perguntas que não estão no banco de 400 itens.", file=sys.stderr)
         return 1
-    itens = [i for i in completo if i.id in ids]
-    if args.por_dominio:
-        itens = banco.ampliar_aninhado(itens, completo, args.por_dominio, args.semente)
+    base = [i for i in completo if i.id in ids]
+    itens = banco.ampliar_aninhado(base, completo, args.por_dominio, args.semente) if args.por_dominio else base
+
+    def sugerir(c) -> None:
+        """Procura o maior --por-dominio que cabe no teto com os custos atuais."""
+        for n in range((args.por_dominio or len(completo) // 4) - 1, 0, -1):
+            if c.cabe(banco.ampliar_aninhado(base, completo, n, args.semente)):
+                print(f"Pela projeção atual, --por-dominio {n} cabe no teto.")
+                return
+        print("Nenhum --por-dominio menor cabe no teto; aumente --teto-usd ou tire um modelo ou uma condição.")
+
     try:
         with lote.trava(args.saida):
             cliente, passageiros = None, ()
@@ -120,12 +128,20 @@ def coletar_lote(args) -> int:
             print(f"{len(itens)} itens, {len(args.idiomas)} idioma(s), {len(args.condicoes)} condição(ões), "
                   f"{len(args.modelos)} modelo(s).")
             if args.ensaio:
-                c.ensaio()
+                try:
+                    c.ensaio()
+                except lote.TetoAtingido as erro:
+                    print(erro)
+                    sugerir(c)
+                    return lote.TETO
                 return 0
             if args.refazer_falhas:
                 c.refazer_falhas()
             try:
-                return lote.rodar(c, args.esperar, args.intervalo, passageiros)
+                r = lote.rodar(c, args.esperar, args.intervalo, passageiros)
+                if r == lote.TETO:
+                    sugerir(c)
+                return r
             except openai.APIStatusError as erro:  # chave, saldo, modelo indisponível etc.
                 raise lote.ErroDeLote(f"A OpenAI recusou o pedido: {erro}. Corrija e rode o mesmo comando.") from None
     except lote.ErroDeLote as erro:

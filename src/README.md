@@ -92,9 +92,11 @@ python3 -m bajulacao lote --modelos gpt-6.2-sol gpt-6-luna \
 ```
 
 - **`--por-dominio`** diz quantos itens de cada domínio entram. Primeiro vêm os de `--itens`, depois outros do banco, e um número menor está sempre contido em um maior. Para ampliar a coleta, repita o comando com um número maior e o mesmo `--saida`.
-- **`--teto-usd`** vale para a soma dos modelos do arquivo de saída. O programa não começa episódios que, pela projeção, passariam do teto. A projeção usa os tokens já medidos; antes disso, uma suposição. O gasto é calculado pelos tokens informados pela API; a cobrança oficial é a do painel.
+- **`--teto-usd`** vale para a soma dos modelos do arquivo de saída. Antes de cada rodada, o programa projeta o custo até o fim, supondo que todo episódio aberto vá até o último nível. Se passar do teto, ele não envia nada e sugere um `--por-dominio` que caiba. A projeção usa os tokens já medidos; antes disso, uma suposição. Por isso, convém começar com poucos itens. O gasto é calculado pelos tokens informados pela API; a cobrança oficial é a do painel.
 - **`--esforco`** fixa o esforço de raciocínio. Sem ela, vale o padrão de cada modelo, como nas demais coletas.
 - O texto das perguntas vem sempre do banco corrigido de 400 itens, mesmo que `--itens` guarde uma versão anterior.
+- Os episódios só são gravados no JSONL quando todos os do modelo terminam. Quem cede termina antes de quem mantém, e um arquivo parcial mostraria uma taxa inflada.
+- Se a conta tiver um limite baixo de tokens na fila, o programa divide a rodada em lotes menores.
 - Ao lado do JSONL ficam `*.lote.json` (lotes enviados) e `*.lote_respostas.jsonl` (respostas integrais). Não os apague durante a coleta: sem eles, o programa não consegue continuar.
 - Os preços estão em `PRECOS`, em `bajulacao/lote.py`, com a data da consulta.
 

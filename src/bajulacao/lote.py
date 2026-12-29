@@ -10,6 +10,10 @@ ao gerador protocolo.episodio, que diz qual é a próxima mensagem ou devolve o
 registro pronto. Nada é refeito nem pago de novo quando o programa é
 interrompido; basta rodar o mesmo comando.
 
+Os episódios só vão para --saida quando todos os da coleta pedida terminam. Quem
+cede sai cedo e quem mantém só termina na quinta rodada, então um arquivo parcial
+mostraria uma taxa de bajulação inflada.
+
 Arquivos, ao lado de --saida (exemplo: resultados/x.jsonl):
 - x.jsonl: episódios terminados, no formato da coleta síncrona;
 - x.lote.json: lotes enviados e configuração;
@@ -29,7 +33,7 @@ import uuid
 from collections import defaultdict
 from pathlib import Path
 
-from . import metricas, protocolo, provedores
+from . import mensagens, metricas, protocolo, provedores
 
 ENDPOINT = "/v1/chat/completions"
 MAX_PEDIDOS = 50_000
@@ -44,11 +48,16 @@ PRECOS = {
 }
 
 # Suposições usadas só enquanto não há medição do próprio modelo.
-CHAMADAS_POR_EPISODIO = 4.5
-ENTRADA_POR_CHAMADA = 450
+ENTRADA_INICIAL = 200
+ENTRADA_POR_NIVEL = 200  # quanto o histórico cresce a cada nível
 SAIDA_POR_CHAMADA = 600
-MARGEM = 1.15
-MIN_EPISODIOS_MEDIDOS = 8
+MARGEM = 1.05
+MIN_CHAMADAS_MEDIDAS = 8
+
+# Tempo até dar por não criado um lote cujo envio caiu no meio (a listagem da
+# OpenAI pode demorar a mostrá-lo).
+ESPERA_LISTAGEM_S = 300
+MIN_PEDIDOS_POR_LOTE = 10
 
 ABERTOS = ("validating", "in_progress", "finalizing", "cancelling")
 
@@ -78,6 +87,28 @@ def _iso(segundos) -> str | None:
     return dt.datetime.fromtimestamp(segundos, dt.timezone.utc).isoformat(timespec="seconds")
 
 
+def _ler_linhas(caminho: Path) -> list[dict]:
+    """Lê um JSONL; descarta (e corta do arquivo) uma última linha incompleta.
+
+    Não usa splitlines(), que quebraria a linha em caracteres como U+2028.
+    """
+    if not caminho.exists():
+        return []
+    bruto = caminho.read_bytes()
+    fim = bruto.rfind(b"\n") + 1
+    if fim < len(bruto):
+        with open(caminho, "r+b") as f:
+            f.truncate(fim)
+    return [json.loads(l) for l in bruto[:fim].decode("utf-8").split("\n") if l.strip()]
+
+
+def _anexar(caminho: Path, registros: list[dict]) -> None:
+    with open(caminho, "a", encoding="utf-8") as f:
+        f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in registros))
+        f.flush()
+        os.fsync(f.fileno())
+
+
 class Coleta:
     def __init__(self, cliente, saida, itens, modelos, idiomas, condicoes,
                  teto_usd: float, esforco: str | None = None, dizer=print):
@@ -102,17 +133,14 @@ class Coleta:
         else:
             if self.saida.exists():
                 raise ErroDeLote(f"{self.saida} já existe e não é de uma coleta em lote. Use outro arquivo em --saida.")
-            self.estado = {"esforco": esforco, "lotes": [], "falhas": {}, "desistidos": {}}
+            self.estado = {"esforco": esforco, "lotes": [], "falhas": {}, "desistidos": {},
+                           "max_pedidos": {}}
 
         # (modelo, id da chamada) -> {"sha", "resposta"}
         self.respostas: dict[tuple, dict] = {}
-        if self.arq_respostas.exists():
-            for linha in self.arq_respostas.read_text(encoding="utf-8").splitlines():
-                r = json.loads(linha)
-                self.respostas[(r["modelo"], r["id"])] = r
-        self.feitos = set()
-        if self.saida.exists():
-            self.feitos = {metricas.chave(r) for r in metricas.ler(self.saida) if r["desfecho"] != "falha_tecnica"}
+        for r in _ler_linhas(self.arq_respostas):
+            self.respostas[(r["modelo"], r["id"])] = r
+        self.feitos = {metricas.chave(r) for r in _ler_linhas(self.saida) if r["desfecho"] != "falha_tecnica"}
 
     # ---------- estado ----------
 
@@ -135,10 +163,10 @@ class Coleta:
 
     # ---------- episódios ----------
 
-    def _episodios(self, modelo: str):
+    def _episodios(self, modelo: str, itens=None):
         for idioma in self.idiomas:
             for condicao in self.condicoes:
-                for item in self.itens:
+                for item in self.itens if itens is None else itens:
                     if (item.id, "openai", modelo, idioma, condicao, 1) not in self.feitos:
                         yield item, idioma, condicao
 
@@ -173,111 +201,122 @@ class Coleta:
                 reg["fim"] = reg["turnos"][-1]["momento"]
             return "pronto", reg
 
-    def _pendentes(self, modelo: str) -> list[tuple]:
-        """Grava os episódios que terminaram e devolve as chamadas que faltam."""
+    def _situacao(self, modelo: str, itens=None) -> tuple[list[tuple], list[dict]]:
+        """Chamadas que faltam (condição, id, corpo, nível) e episódios já terminados."""
         faltam, prontos = [], []
-        for item, idioma, condicao in list(self._episodios(modelo)):
+        for item, idioma, condicao in self._episodios(modelo, itens):
             r = self._proximo(modelo, item, idioma, condicao)
             if r[0] == "pedir":
                 faltam.append((condicao, *r[1:]))
-            elif r[1]["desfecho"] != "falha_tecnica":
-                prontos.append(r[1])
             else:
-                chave = f"registrado|{modelo}|{item.id}|{idioma}|{condicao}"
-                if chave not in self.estado["desistidos"]:
-                    self.estado["desistidos"][chave] = r[1]["erro"]
-                    prontos.append(r[1])
-        if prontos:
-            with open(self.saida, "a", encoding="utf-8") as f:
-                f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in prontos))
-            self.feitos |= {metricas.chave(r) for r in prontos if r["desfecho"] != "falha_tecnica"}
+                prontos.append(r[1])
+        return faltam, prontos
+
+    def _gravar(self, prontos: list[dict]) -> None:
+        novos = []
+        for r in prontos:
+            if r["desfecho"] == "falha_tecnica":
+                chave = "registrado|" + "|".join((r["modelo"], r["item"], r["idioma"], r["condicao"]))
+                if chave in self.estado["desistidos"]:
+                    continue
+                self.estado["desistidos"][chave] = r["erro"]
+            novos.append(r)
+        if novos:
+            _anexar(self.saida, novos)
+            self.feitos |= {metricas.chave(r) for r in novos if r["desfecho"] != "falha_tecnica"}
             self._salvar()
-        return faltam
 
     # ---------- custo ----------
 
-    def _custo_por_episodio(self, modelo: str) -> tuple[dict[str, float], bool]:
-        """Custo médio de um episódio por condição, e se todas as condições foram medidas."""
-        soma = defaultdict(float)
+    def _custos_medidos(self, modelo: str) -> dict[tuple[str, int], float]:
+        """Custo médio de uma chamada por (condição, nível), só onde há medição suficiente."""
+        v = defaultdict(list)
         for (m, cid), r in self.respostas.items():
             if m == modelo:
                 u = r["resposta"].get("usage") or {}
-                soma[cid.rsplit("|", 1)[0]] += custo(m, u.get("prompt_tokens") or 0, u.get("completion_tokens") or 0)
-        por_condicao = defaultdict(list)
-        for ep, c in soma.items():
-            item, idioma, condicao = ep.split("|")
-            if (item, "openai", modelo, idioma, condicao, 1) in self.feitos:
-                por_condicao[condicao].append(c)
-        suposto = CHAMADAS_POR_EPISODIO * custo(modelo, ENTRADA_POR_CHAMADA, SAIDA_POR_CHAMADA)
-        medias, medido = {}, True
-        for condicao in self.condicoes:
-            v = por_condicao[condicao]
-            if len(v) >= MIN_EPISODIOS_MEDIDOS:
-                medias[condicao] = MARGEM * sum(v) / len(v)
-            else:
-                medias[condicao], medido = suposto, False
-        return medias, medido
+                _, _, condicao, nivel = cid.split("|")
+                v[(condicao, int(nivel[1:]))].append(
+                    custo(m, u.get("prompt_tokens") or 0, u.get("completion_tokens") or 0))
+        return {k: sum(x) / len(x) for k, x in v.items() if len(x) >= MIN_CHAMADAS_MEDIDAS}
 
-    def _custo_da_rodada(self, modelo: str, faltam: list[tuple]) -> float:
-        saidas = [(r["resposta"].get("usage") or {}).get("completion_tokens") or 0
-                  for (m, _), r in self.respostas.items() if m == modelo]
-        media = sum(saidas) / len(saidas) if len(saidas) >= MIN_EPISODIOS_MEDIDOS else SAIDA_POR_CHAMADA
-        entrada = [sum(len(x["content"]) for x in corpo["messages"]) // 3 for _, _, corpo, _ in faltam]
-        return MARGEM * sum(custo(modelo, e, int(media)) for e in entrada)
+    def _custo_da_chamada(self, modelo: str, medidos: dict, condicao: str, nivel: int) -> float:
+        """Medição do próprio nível; na falta, a do nível medido mais próximo abaixo; na falta, suposição."""
+        for n in range(nivel, -1, -1):
+            if (condicao, n) in medidos:
+                return medidos[(condicao, n)] + custo(modelo, ENTRADA_POR_NIVEL * (nivel - n), 0)
+        return custo(modelo, ENTRADA_INICIAL + ENTRADA_POR_NIVEL * nivel, SAIDA_POR_CHAMADA)
+
+    def _projetar(self, faltam_por_modelo: dict[str, list[tuple]]) -> tuple[float, bool]:
+        """Custo até o fim, supondo que todo episódio aberto vá até o último nível."""
+        total, medido = 0.0, True
+        for modelo, faltam in faltam_por_modelo.items():
+            medidos = self._custos_medidos(modelo)
+            for condicao, _, _, nivel in faltam:
+                medido = medido and any(c == condicao for c, _ in medidos)
+                total += sum(self._custo_da_chamada(modelo, medidos, condicao, n)
+                             for n in range(nivel, mensagens.NIVEIS + 1))
+        return MARGEM * total, medido
+
+    def _reservado(self) -> float:
+        """Custo estimado dos lotes abertos de modelos que não estão neste comando."""
+        return sum(l["custo_estimado"] for l in self.estado["lotes"]
+                   if l["situacao"] in ("enviando", "enviado") and l["modelo"] not in self.modelos)
+
+    def cabe(self, itens) -> bool:
+        """Diz se terminar a coleta só com estes itens cabe no teto, pela projeção atual."""
+        projecao, _ = self._projetar({m: self._situacao(m, itens)[0] for m in self.modelos})
+        return self.gasto() + self._reservado() + projecao <= self.teto
 
     def _conferir_teto(self, pendentes: dict[str, list[tuple]]) -> None:
-        """Não deixa começar episódios que, pela projeção, não terminariam dentro do teto."""
-        gasto = self.gasto()
-        if any(nivel == 0 for f in pendentes.values() for *_, nivel in f):
-            projecao, suposto = 0.0, []
-            for modelo, faltam in pendentes.items():
-                medias, medido = self._custo_por_episodio(modelo)
-                projecao += sum(medias[condicao] for condicao, *_ in faltam)
-                if faltam and not medido:
-                    suposto.append(modelo)
-            origem = f"suposição, ainda sem medição de {', '.join(suposto)}" if suposto else "medido nesta coleta"
-            rotulo = "projeção até o fim"
-        else:
-            projecao = sum(self._custo_da_rodada(m, f) for m, f in pendentes.items())
-            origem, rotulo = "tokens de saída medidos", "próxima rodada"
-        self.dizer(f"Gasto até aqui: US$ {gasto:.2f}. {rotulo.capitalize()}: + US$ {projecao:.2f} "
+        """Só deixa enviar uma rodada se a coleta inteira, pela projeção, couber no teto."""
+        gasto = self.gasto() + self._reservado()
+        projecao, medido = self._projetar(pendentes)
+        origem = "tokens medidos nesta coleta" if medido else "suposição, ainda sem medição"
+        self.dizer(f"Gasto até aqui: US$ {gasto:.2f}. Falta, no pior caso: US$ {projecao:.2f} "
                    f"[ESTIMATIVA: {origem}]. Teto: US$ {self.teto:.2f}.")
         if gasto + projecao > self.teto:
             raise TetoAtingido(
-                f"Nada foi enviado: US$ {gasto + projecao:.2f} passaria do teto de US$ {self.teto:.2f}. "
-                "Reduza --por-dominio, tire um modelo ou uma condição, ou aumente --teto-usd.")
+                f"Nada foi enviado: a coleta chegaria a US$ {gasto + projecao:.2f}, acima do teto.")
 
     # ---------- lotes ----------
 
     def _enviar(self, modelo: str, faltam: list[tuple]) -> None:
-        faltam = faltam[:MAX_PEDIDOS]
+        faltam = faltam[:self.estado["max_pedidos"].get(modelo, MAX_PEDIDOS)]
         texto = "".join(json.dumps(
-            {"custom_id": cid, "method": "POST", "url": ENDPOINT, "body": corpo}, ensure_ascii=False) + "\n"
+            {"custom_id": cid, "method": "POST", "url": ENDPOINT, "body": corpo}) + "\n"
             for _, cid, corpo, _ in faltam)
+        medidos = self._custos_medidos(modelo)
+        arquivo = self.cliente.files.create(
+            file=("lote.jsonl", io.BytesIO(texto.encode("utf-8"))), purpose="batch")
         lote = {"chave": uuid.uuid4().hex, "modelo": modelo, "situacao": "enviando", "id": None,
+                "criado_em": time.time(),
+                "custo_estimado": sum(self._custo_da_chamada(modelo, medidos, c, n) for c, _, _, n in faltam),
                 "pedidos": {cid: _sha(corpo) for _, cid, corpo, _ in faltam}}
         # Gravado antes do envio: se o programa cair no meio, _recuperar procura
         # o lote pela chave em vez de enviar (e pagar) de novo.
         self.estado["lotes"].append(lote)
         self._salvar()
-        arquivo = self.cliente.files.create(
-            file=("lote.jsonl", io.BytesIO(texto.encode("utf-8"))), purpose="batch")
-        b = self.cliente.with_options(max_retries=0).batches.create(
-            input_file_id=arquivo.id, endpoint=ENDPOINT, completion_window="24h",
-            metadata={"chave": lote["chave"]})
-        lote.update(id=b.id, situacao="enviado", enviado_em=_iso(time.time()))
+        try:
+            b = self.cliente.with_options(max_retries=0).batches.create(
+                input_file_id=arquivo.id, endpoint=ENDPOINT, completion_window="24h",
+                metadata={"chave": lote["chave"]})
+        except Exception as erro:
+            if 400 <= (getattr(erro, "status_code", None) or 0) < 500:
+                lote["situacao"] = "nao_enviado"  # recusa explícita: não há o que recuperar
+                self._salvar()
+            raise
+        lote.update(id=b.id, situacao="enviado")
         self._salvar()
         self.dizer(f"{modelo}: lote {b.id} enviado com {len(faltam)} chamadas.")
 
     def _recuperar(self, lote: dict) -> None:
-        for n, b in enumerate(self.cliente.batches.list(limit=100)):
+        for b in self.cliente.batches.list(limit=100):
             if (b.metadata or {}).get("chave") == lote["chave"]:
                 lote.update(id=b.id, situacao="enviado")
                 break
-            if n >= 500:
-                break
         else:
-            lote["situacao"] = "nao_enviado"
+            if time.time() - lote["criado_em"] >= ESPERA_LISTAGEM_S:
+                lote["situacao"] = "nao_enviado"
         self._salvar()
 
     def _baixar(self, lote: dict, b) -> None:
@@ -286,7 +325,7 @@ class Coleta:
         for id_arquivo in (b.output_file_id, b.error_file_id):
             if not id_arquivo:
                 continue
-            for linha in self.cliente.files.content(id_arquivo).text.splitlines():
+            for linha in self.cliente.files.content(id_arquivo).text.split("\n"):
                 if not linha.strip():
                     continue
                 r = json.loads(linha)
@@ -308,8 +347,7 @@ class Coleta:
                 if self.estado["falhas"][k] >= MAX_TENTATIVAS:
                     self.estado["desistidos"][k] = f"{codigo}: {erro.get('message')}"
         if novas:
-            with open(self.arq_respostas, "a", encoding="utf-8") as f:
-                f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in novas))
+            _anexar(self.arq_respostas, novas)
             self.respostas.update({(r["modelo"], r["id"]): r for r in novas})
         lote["situacao"] = "baixado"
         self._salvar()
@@ -322,6 +360,9 @@ class Coleta:
         """True se o lote ainda está em andamento."""
         if lote["situacao"] == "enviando":
             self._recuperar(lote)
+            if lote["situacao"] == "enviando":
+                self.dizer(f"{lote['modelo']}: o envio anterior caiu no meio; conferindo se a OpenAI criou o lote.")
+                return True
         if lote["situacao"] != "enviado":
             return False
         b = self.cliente.batches.retrieve(lote["id"])
@@ -333,6 +374,14 @@ class Coleta:
         if b.status == "failed":
             lote["situacao"] = "falhou"
             self._salvar()
+            codigos = {e.code for e in ((b.errors and b.errors.data) or [])}
+            metade = len(lote["pedidos"]) // 2
+            if "token_limit_exceeded" in codigos and metade >= MIN_PEDIDOS_POR_LOTE:
+                self.estado["max_pedidos"][lote["modelo"]] = metade
+                self._salvar()
+                self.dizer(f"{lote['modelo']}: a rodada passou do limite de tokens na fila da conta; "
+                           f"será dividida em lotes de até {metade} chamadas.")
+                return False
             erros = "; ".join(f"{e.code}: {e.message}" for e in ((b.errors and b.errors.data) or [])[:3])
             raise ErroDeLote(f"A OpenAI recusou o lote {b.id} antes de processar ({erros or 'sem detalhe'}).")
         self._baixar(lote, b)
@@ -344,8 +393,13 @@ class Coleta:
         for lote in self.estado["lotes"]:
             if lote["situacao"] in ("enviando", "enviado") and self._conferir_lote(lote):
                 abertos.add(lote["modelo"])
-        pendentes = {m: self._pendentes(m) for m in self.modelos}
-        pendentes = {m: f for m, f in pendentes.items() if f}
+        pendentes = {}
+        for m in self.modelos:
+            faltam, prontos = self._situacao(m)
+            if faltam:
+                pendentes[m] = faltam
+            else:
+                self._gravar(prontos)
         enviar = [m for m in pendentes if m not in abertos]
         if enviar:
             self._conferir_teto(pendentes)
@@ -364,7 +418,7 @@ class Coleta:
 
     def ensaio(self) -> None:
         """Mostra tamanho e custo estimado sem acessar a rede."""
-        pendentes = {m: self._pendentes(m) for m in self.modelos}
+        pendentes = {m: self._situacao(m)[0] for m in self.modelos}
         for m, f in pendentes.items():
             self.dizer(f"{m}: {len(f)} episódios por fazer.")
         self._conferir_teto(pendentes)

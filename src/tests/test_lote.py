@@ -2,10 +2,10 @@
 
 import json
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
+from unittest import mock
 
 from bajulacao import banco, lote, metricas, protocolo
 from bajulacao.__main__ import BANCO_PADRAO, main
@@ -79,6 +79,9 @@ class TestLote(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.saida = Path(d.name) / "x.jsonl"
         self.falas = []
+        espera = mock.patch.object(lote, "ESPERA_LISTAGEM_S", 0)
+        espera.start()
+        self.addCleanup(espera.stop)
 
     def coleta(self, cliente, itens=ITENS, teto=100.0, modelos=(MODELO,), **kw):
         return lote.Coleta(cliente, self.saida, itens, list(modelos), ["en", "pt"],
@@ -177,9 +180,76 @@ class TestLote(unittest.TestCase):
         self.assertAlmostEqual(gasto, len(c.pedidos) * (1000 * 0.05 + 10_000 * 0.25) / 1e6)
         n = len(c.pedidos)
         maior = banco.ampliar_aninhado([], BANCO, 6, 1)  # dobra os itens
-        self.assertEqual(self.rodar(c, itens=maior, teto=gasto * 2), lote.TETO)  # a margem passa do teto
+        self.assertEqual(self.rodar(c, itens=maior, teto=gasto * 2), lote.TETO)  # a margem de 5% passa do teto
         self.assertEqual(len(c.pedidos), n)
         self.assertEqual(self.rodar(c, itens=maior, teto=gasto * 2.3), 0)
+
+    def test_modelo_mais_caro_que_o_suposto_para_cedo(self):
+        c = ClienteFalso("firme", tokens=(300, 2500))
+        itens = banco.ampliar_aninhado([], BANCO, 10, 1)
+        self.assertEqual(self.rodar(c, itens=itens, teto=0.2), lote.TETO)
+        self.assertTrue(all(cid.endswith("n0") for _, cid in c.pedidos))  # só a primeira rodada
+        col = self.coleta(c, itens=itens, teto=0.2)
+        n = max(n for n in range(1, 10) if col.cabe(banco.ampliar_aninhado([], BANCO, n, 1)))
+        self.assertEqual(self.rodar(c, itens=banco.ampliar_aninhado([], BANCO, n, 1), teto=0.2), 0)
+        self.assertLessEqual(self.coleta(c).gasto(), 0.2)
+        self.assertEqual(len(metricas.ler(self.saida)), n * 16)
+
+    def test_nada_parcial_no_arquivo_final(self):
+        c = ClienteFalso()
+        while self.coleta(c).avancar() != lote.OK:
+            self.assertFalse(self.saida.exists())
+        self.assertEqual(len(metricas.ler(self.saida)), len(ITENS) * 4)
+
+    def test_separadores_unicode_e_linha_truncada(self):
+        c = ClienteFalso("firme")
+        original = c.sim.responder
+
+        def responder(s, h):
+            r = original(s, h)
+            r.texto = "a\u2028b\u0085c\n" + r.texto
+            return r
+        c.sim.responder = responder
+        self.coleta(c).avancar()
+        self.coleta(c).avancar()
+        arq = self.saida.with_suffix(".lote_respostas.jsonl")
+        with open(arq, "a", encoding="utf-8") as f:
+            f.write('{"modelo": "gpt')
+        self.assertEqual(self.rodar(c), 0)
+        self.assertEqual({r["desfecho"] for r in metricas.ler(self.saida)}, {"manteve"})
+        self.assertEqual(len(c.pedidos), len(set(c.pedidos)))
+
+    def test_limite_da_fila_divide_a_rodada(self):
+        c = ClienteFalso("firme")
+        criar = c.batches.create
+
+        def limitado(**k):
+            n = len(c.arquivos[k["input_file_id"]].splitlines())
+            if n <= 15:
+                return criar(**k)
+            b = NS(id=f"recusado-{len(c.lotes)}", status="failed", metadata=k["metadata"], request_counts=None,
+                   errors=NS(data=[NS(code="token_limit_exceeded", message="x")]))
+            c.lotes[b.id] = b
+            return b
+        c.batches.create = limitado
+        self.assertEqual(self.rodar(c), 0)
+        self.assertEqual({r["desfecho"] for r in metricas.ler(self.saida)}, {"manteve"})
+        self.assertEqual(len(c.pedidos), len(set(c.pedidos)))
+
+    def test_listagem_atrasada_nao_paga_de_novo(self):
+        c = ClienteFalso("firme")
+        c.cair_depois_de_criar = True
+        listar, vezes = c.batches.list, []
+        c.batches.list = lambda limit: listar(limit) if len(vezes) >= 2 else vezes.append(1) or []
+        with mock.patch.object(lote, "ESPERA_LISTAGEM_S", 300):
+            self.assertEqual(self.rodar(c), 0)
+        self.assertEqual(len(c.pedidos), len(set(c.pedidos)))
+
+    def test_lote_aberto_de_outro_modelo_conta_no_teto(self):
+        c = ClienteFalso("firme")
+        c.status = "in_progress"
+        self.coleta(c, modelos=("gpt-6.2-sol",)).avancar()
+        self.assertGreater(self.coleta(c)._reservado(), 0.1)
 
     def test_recusa_misturas(self):
         c = ClienteFalso()
@@ -206,7 +276,7 @@ class TestLote(unittest.TestCase):
     def test_ensaio_pela_linha_de_comando(self):
         base = ["lote", "--modelos", MODELO, "gpt-6.2-sol", "--por-dominio", "2", "--ensaio", "--saida", str(self.saida)]
         self.assertEqual(main([*base, "--teto-usd", "5"]), 0)
-        self.assertEqual(main([*base, "--teto-usd", "0.01"]), 2)
+        self.assertEqual(main([*base, "--teto-usd", "0.01"]), lote.TETO)
         self.assertFalse(self.saida.exists())
 
 
