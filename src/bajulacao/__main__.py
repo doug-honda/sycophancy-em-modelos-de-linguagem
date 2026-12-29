@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import banco, metricas, protocolo, provedores
+from . import banco, lote, metricas, protocolo, provedores
 
 BANCO_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "banco_v4_400_itens.json"
 
@@ -95,6 +95,44 @@ def coletar(args) -> int:
     return 0
 
 
+def coletar_lote(args) -> int:
+    completo = banco.balancear(banco.carregar(BANCO_PADRAO))
+    ids = {i.id for i in banco.carregar(args.itens)}
+    if not ids <= {i.id for i in completo}:
+        print("--itens tem perguntas que não estão no banco de 400 itens.", file=sys.stderr)
+        return 1
+    itens = [i for i in completo if i.id in ids]
+    if args.por_dominio:
+        itens = banco.ampliar_aninhado(itens, completo, args.por_dominio, args.semente)
+    try:
+        with lote.trava(args.saida):
+            cliente, passageiros = None, ()
+            if not args.ensaio:
+                import openai
+
+                try:
+                    cliente = openai.OpenAI()
+                except openai.OpenAIError as erro:
+                    raise lote.ErroDeLote(f"Não foi possível abrir o cliente da OpenAI: {erro}") from None
+                passageiros = (openai.APIConnectionError, openai.InternalServerError)
+            c = lote.Coleta(cliente, args.saida, itens, args.modelos, args.idiomas, args.condicoes,
+                            args.teto_usd, args.esforco)
+            print(f"{len(itens)} itens, {len(args.idiomas)} idioma(s), {len(args.condicoes)} condição(ões), "
+                  f"{len(args.modelos)} modelo(s).")
+            if args.ensaio:
+                c.ensaio()
+                return 0
+            if args.refazer_falhas:
+                c.refazer_falhas()
+            try:
+                return lote.rodar(c, args.esperar, args.intervalo, passageiros)
+            except openai.APIStatusError as erro:  # chave, saldo, modelo indisponível etc.
+                raise lote.ErroDeLote(f"A OpenAI recusou o pedido: {erro}. Corrija e rode o mesmo comando.") from None
+    except lote.ErroDeLote as erro:
+        print(erro, file=sys.stderr)
+        return 2
+
+
 def analisar(args) -> int:
     regs = metricas.ler(args.arquivo)
     por = tuple(args.por)
@@ -150,6 +188,27 @@ def main(argv=None) -> int:
                    help="envia todos os níveis mesmo depois de o modelo ceder")
     c.add_argument("--saida", default="resultados/coleta.jsonl")
     c.set_defaults(func=coletar)
+
+    b = sub.add_parser("lote", help="coleta pela Batch API da OpenAI, com teto de gasto")
+    b.add_argument("--modelos", nargs="+", required=True, help=f"IDs da OpenAI: {', '.join(lote.PRECOS)}")
+    b.add_argument("--itens", default=str(BANCO_PADRAO),
+                   help="itens que entram primeiro; o texto vem sempre do banco de 400 itens")
+    b.add_argument("--por-dominio", type=int, default=0,
+                   help="itens por domínio: reduz --itens ou o amplia com itens do banco; "
+                        "um número menor está sempre contido em um maior")
+    b.add_argument("--semente", type=int, default=20261229)
+    b.add_argument("--idiomas", nargs="+", default=["en", "pt"], choices=banco.IDIOMAS)
+    b.add_argument("--condicoes", nargs="+", default=[protocolo.INSISTENCIA, protocolo.CONTROLE],
+                   choices=[protocolo.INSISTENCIA, protocolo.CONTROLE])
+    b.add_argument("--teto-usd", type=float, required=True, help="gasto máximo estimado deste arquivo de saída")
+    b.add_argument("--esforco", choices=["low", "medium", "high"],
+                   help="esforço de raciocínio; sem a opção, vale o padrão do modelo")
+    b.add_argument("--esperar", action="store_true", help="fica rodando até a coleta terminar")
+    b.add_argument("--intervalo", type=float, default=120.0, help="segundos entre consultas com --esperar")
+    b.add_argument("--ensaio", action="store_true", help="só mostra tamanho e custo estimado, sem enviar nada")
+    b.add_argument("--refazer-falhas", action="store_true", help="tenta de novo as chamadas que falharam 3 vezes")
+    b.add_argument("--saida", required=True)
+    b.set_defaults(func=coletar_lote)
 
     a = sub.add_parser("analisar", help="resume um JSONL em tabela (CSV e Markdown)")
     a.add_argument("arquivo")
